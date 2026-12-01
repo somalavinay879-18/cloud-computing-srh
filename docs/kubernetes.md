@@ -36,3 +36,19 @@ With requests and limits set to 8Mi, the container was killed by the kernel: Las
 
 ### Standard or Autopilot?
 For this course I would choose GKE Standard. We run one small zonal cluster for the whole semester and scale it to 0 nodes between sessions, so we pay nothing while idle, and the free tier covers the fee for one zonal cluster. Session 5 adds Kafka, which needs stable nodes and persistent disks that we control. Autopilot would remove node management and bill per pod request, which suits many small or bursty workloads, but it gives less control over node size and is not the best fit for a long-running stateful system like Kafka.
+
+## GKE run (cluster freight, europe-west3-a)
+
+```
+NAME                         READY   STATUS    RESTARTS   AGE   IP          NODE                             NOMINATED NODE   READINESS GATES
+generator-6f75ff848d-hvqc9   1/1     Running   0          42s   10.8.0.20   gke-freight-main-de4dd529-2238   <none>           <none>
+
+deployment.apps/generator 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+```
+
+When I deleted the pod, the Deployment immediately created a new pod with a new name. The Deployment declares one replica; when the actual state dropped to zero, the controller noticed the difference and created a replacement. Kubernetes keeps comparing desired state with actual state and fixes the gap.
