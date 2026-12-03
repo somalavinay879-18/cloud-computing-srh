@@ -13,7 +13,7 @@
 
 ### How the module works
 - Marks: attendance 10%, the project 55% (your platform 40%, your redesign 15%), and you at the architecture board 35%. There's no written exam. Details are in [project/marking.md](../../project/marking.md).
-- Weeks 1 to 4 teach the services and build your platform end to end. On Friday 11 December you get a brief that changes the requirements, and you redesign your platform for it. You present it at the board on 16 or 18 December.
+- Weeks 1 to 4 teach the services and build your platform end to end. On Thursday 10 December you get a brief that changes the requirements, and you redesign your platform for it. You hand in on Sunday 13 December and present it at the board on 14, 16 or 18 December. (Dates updated after the schedule changed.)
 - On Friday (session 3) each of you gets a shipper: a fictional company with its own priorities, such as cost, how fresh the data is, or reliability. Your designs are judged against those priorities. A design that costs several times more for a shipper focused on cost will count against you.
 - The board works like a real architecture review: you present, the other students on your shipper ask the questions, and you defend your decisions.
 - AI use is encouraged. What's assessed is your judgement and your decisions, so keep a record of how you used AI (see [project/prompts/](../../project/prompts/)).
@@ -45,7 +45,7 @@
 - How AI is changing the development life cycle comes later in the module.
 
 ### Workshop
-Sign up for Google Cloud, set a €50 budget alert, sign up for Databricks Free Edition, create a bucket with Terraform, and give your neighbour viewer access through IAM. The steps are in [workshop.md](workshop.md). If the free trial sign-up didn't work for you, see [setup/hosted-project.md](../../setup/hosted-project.md).
+Sign up for Google Cloud, set a €50 budget alert, sign up for Databricks Free Edition, create a bucket with Terraform, and give your neighbour viewer access through IAM. The steps are in [workshop.md](workshop.md).
 
 ## Questions from the room
 - **Will we cover MCP and AI agents?** They're not part of the core module, which is about data architectures and cloud computing. If there's time once the core topics are done, we'll cover the basics: MCP servers, how to connect to them, and how to build agents.
