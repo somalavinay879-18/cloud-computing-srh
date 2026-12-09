@@ -20,15 +20,16 @@ These are the schema v2 events from the partner feed. They use `carrier_code` an
 
 So the query is not the cause. The difference comes from how each path parses the data. Neither table is fully correct: Lambda keeps the 86 shipments but can't say which carrier or day they belong to, and Kappa loses them entirely. The fix is to map v2 to v1 (`COALESCE(carrier, carrier_code)`, `COALESCE(event_time, occurred_at)`) in one place, ideally in `parse_event`, so both paths see the same events.
 
-## My choice for SHP02 Nordic Home: Kappa
+## My choice for SHP02 Nordic Home: Lambda
 
-Nordic Home needs reliability data that is at most 1 hour old, at 75% on time on every lane, on a budget of $45 per month.
+Nordic Home needs reliability data that is at most 1 hour old, at 75% on time on every lane, on a budget of $45 per month. This stays consistent with ADR 001 and my session 7 note in `dataflow.md`.
 
-- **Freshness:** they need the streaming pipeline anyway to stay within 1 hour. With Kappa, that same pipeline also rebuilds history, so there is only one path to run.
-- **One codebase:** with Lambda, every change (like the v2 schema) has to be made twice, in Spark and in Beam. Today's mismatch shows what happens when the two paths drift apart.
-- **The replay worked:** it rebuilt the same numbers as the batch job for every carrier and day.
+- **Budget:** Kappa needs Kafka (the GKE node) and a streaming job running all the time, just so the log can be replayed. That standing cost alone would use up most of the $45 per month. Lambda only needs the raw archive in Cloud Storage, which is cheap, plus a short batch job when we run it.
+- **Freshness:** a 1-hour target doesn't need a streaming rebuild. A batch job on the archive every 30-60 minutes meets it. Today it took about 6 minutes from nothing, against about 20 for the replay.
+- **Correctness:** the batch path kept the 86 schema v2 events that the stream dropped. With one small fix (`COALESCE(carrier, carrier_code)`, `COALESCE(event_time, occurred_at)`) they get their carrier and date back, and Nordic Home's numbers are complete. Session 9's silver table does exactly this.
+- **Rebuilding history:** if the logic changes, we rerun the batch job over the archive. No log retention is needed.
 
-**Risks and what I would watch:**
-- Kappa depends on Kafka keeping the whole log. Retention must be long enough to replay, and the GKE node is the largest cost, so it has to fit within $45/month.
-- Before relying on it, fix `parse_event` so v2 partner events are mapped, not dropped. Otherwise Nordic Home's numbers will be missing shipments.
-- I would keep the raw archive in Cloud Storage as a cheap backup. If the Kafka log is ever lost, a one-off batch job can still rebuild the table.
+**What it costs us, and how I would handle it:**
+- Lambda has two code paths (the streaming pipeline for live views and the batch job for the table), and today's mismatch shows they can drift apart. To limit this, the table logic lives in one SQL file (`reliability.sql`) used by both paths, and the v2 mapping should be in one shared place.
+- A Dataproc cluster takes about 4 minutes to create. For a small daily or hourly table, I would run the same SQL directly as a BigQuery scheduled query, or use Dataproc Serverless, so no cluster has to be managed.
+- If Nordic Home's freshness target tightens to minutes, I would reconsider Kappa, since the replay rebuilt the same numbers for every carrier and day.

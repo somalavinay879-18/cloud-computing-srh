@@ -1,14 +1,14 @@
 # Session 4: Docker and Kubernetes
 
-**Platform note:** My GCP free trial billing account was closed, so with my lecturer's approval I ran this workshop on minikube in Cloud Shell instead of GKE. The image was built inside minikube (eval $(minikube docker-env)) and referenced as generator:v1 instead of the Artifact Registry path. All kubectl steps are the same as on GKE.
+**Platform note:** I first ran this workshop on minikube in Cloud Shell while my GCP billing was being sorted out (image built inside minikube as `generator:v1`). Once billing was linked, I redid it on GKE (cluster `freight`, europe-west3-a) with the image from Artifact Registry. The GKE output is in the last section, "GKE run". The minikube sections and stretch tasks are kept because the kubectl steps and results are the same.
 
-## kubectl get pods -o wide
+## kubectl get pods -o wide (minikube)
 ~~~
 NAME                        READY   STATUS    RESTARTS   AGE    IP            NODE       NOMINATED NODE   READINESS GATES
 generator-5cb89966b4-7grd5  1/1     Running   0          2m4s   10.244.0.8    minikube   <none>           <none>
 ~~~
 
-## kubectl rollout history deployment/generator
+## kubectl rollout history deployment/generator (minikube)
 ~~~
 deployment.apps/generator
 REVISION  CHANGE-CAUSE
