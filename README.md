@@ -1,3 +1,60 @@
+# Freight platform for SHP02 Nordic Home (Vinay Somala)
+
+My fork of the course repo. My launch customer is **SHP02 Nordic Home**, a furniture chain that plans new store openings around container arrivals. A late ship means an empty showroom on opening day.
+
+| Target | Value | Where I measured it |
+|---|---|---|
+| Freshness | 1 hour | Live table about 4 seconds behind (`docs/dataflow.md`). The alert fires at 45 minutes (see the end of this README) |
+| Reliability | 75% on time on every lane | 3 of 4 lanes miss it, driven by carriers HRZ, KST, NWL and ORS (`docs/metrics.md`). Per carrier and day in `docs/lambda-vs-kappa.md` |
+| Budget | $45 per month | Spent €21.33 so far. About $250 to $320 a month if the workshop platform ran 24/7, so I designed a lighter one (`docs/cost-estimate.md`) |
+
+## What the platform does for Nordic Home
+- **Ops view (live):** every shipment event (booked, loaded, departed, delayed, arrived) lands in BigQuery within seconds, so ops sees containers at risk well inside 1 hour.
+- **Exec view (batch):** a **carrier reliability table** per carrier and arrival day (`reliability.sql`), and delay per lane, so Nordic Home can choose carriers that meet 75% on time.
+
+## Architecture
+- **Design for Nordic Home:** `docs/architecture/nordic-home.md`. Pub/Sub → BigQuery for live events, a raw archive in Cloud Storage, and scheduled SQL in BigQuery for the reliability table. No always-on clusters.
+- **Decisions:** `docs/adr/001-processing-pattern.md` (Lambda with a light speed layer), `docs/adr/002-pubsub-not-kafka.md`, `docs/adr/003-bigquery-not-databricks.md`. The comparison behind them: `docs/lambda-vs-kappa.md`, `docs/week-3.md`.
+- **What I built in the workshops** (the reference platform, all running in project `thematic-fort-515117-a6`):
+
+```mermaid
+flowchart LR
+  gen["Event generator<br/>(GKE pod)"] --> kafka["Kafka on GKE<br/>ocean-events"]
+  hook["App Engine webhook"] --> ps["Pub/Sub<br/>air-events"]
+  kafka --> df["Dataflow<br/>parse, dedupe, window"]
+  ps --> df
+  df --> live["BigQuery<br/>live_events"]
+  df --> raw["Cloud Storage<br/>raw archive"]
+  raw --> spark["Dataproc Spark<br/>batch rebuild"]
+  spark --> rel["BigQuery<br/>carrier_reliability_batch"]
+  live --> ops["Ops view"]
+  rel --> exec["Exec view"]
+```
+
+## Deploy it from scratch
+In Cloud Shell, with Terraform 1.9.8 in `~/bin`. In every Terraform folder, copy `terraform.tfvars.example` to `terraform.tfvars`, fill in `project_id` and the other values in it, then run `terraform init && terraform apply`.
+
+1. `gcloud config set project <project-id>` (Cloud Shell resets to "My First Project").
+2. **Storage:** `sessions/01-.../starter` (raw bucket), then `sessions/02-.../starter` (BigQuery dataset `freight`) and `./load.sh` (bookings, rates, schedules).
+3. **GKE:** `sessions/04-docker-and-kubernetes-on-gke/starter` (cluster `freight`, node pool, Artifact Registry). Then `$(terraform output -raw get_credentials)`. Build the generator image with `gcloud builds submit --tag europe-west3-docker.pkg.dev/<project-id>/freight/generator:v2 event-generator` (`docker push` fails from Cloud Shell).
+4. **Kafka:** in `sessions/05-kafka-on-gke/starter`, run `./install-strimzi.sh`, then `kubectl apply -f kafka/kafka-cluster.yaml` and wait with `kubectl -n kafka wait kafka/freight --for=condition=Ready --timeout=600s`. Then apply `kafka/topic-ocean-events.yaml`, `kafka/client.yaml` and `kafka/producer.yaml`.
+5. **Air events:** `sessions/06-pub-sub-and-app-engine/starter` (Pub/Sub topic and subscriptions, BigQuery subscription), then `gcloud app deploy --quiet` in `app/`.
+6. **Speed layer:** `sessions/07-dataflow/starter`, then `kafka/open-kafka-to-vpc.sh`. In `pipeline/`, run `source ~/beam/bin/activate` and `./run-on-dataflow.sh`.
+7. **Batch layer:** `sessions/08-spark-on-dataproc/starter`, then create the `freight-spark` cluster (`gcloud dataproc clusters create freight-spark --region europe-west3 --single-node ... --max-idle 30m`, full command in the session 8 workshop) and run `./run-batch.sh`.
+8. **Monitoring and budget:** `sessions/10-production-readiness-and-project-lab/starter` (alert, dashboard, $45 budget). Fill in `alert_email` and `billing_account`.
+
+**Not in Terraform yet:** the extra IAM roles I granted my own account in the console (container.admin, pubsub.admin, bigquery.admin, dataflow.admin, storage.admin, appengine.appCreator, Service Usage and Cloud Build roles), linking the billing account, the container images, the Kubernetes and Kafka objects (applied with `kubectl`), the App Engine deploy, and the Dataflow and Dataproc jobs (started by scripts). The images and jobs are runtime steps, not infrastructure. The IAM roles should move into Terraform next.
+
+## Switch it off
+1. Drain or cancel Dataflow: `gcloud dataflow jobs list --region europe-west3 --status=active`, then `gcloud dataflow jobs cancel <id> --region europe-west3` (cancel stops billing at once).
+2. Delete the Dataproc cluster: `gcloud dataproc clusters delete freight-spark --region europe-west3 --quiet`.
+3. Scale GKE to zero: `kubectl -n kafka delete pod kafka-client --ignore-not-found`, then in `sessions/04-.../starter` run `terraform apply -var node_count=0`. The cluster, disks and Kafka data stay. To wake it: `terraform apply`, then if the Kafka brokers don't come back, `kubectl -n kafka rollout restart deploy/strimzi-cluster-operator`.
+4. Check that all three lists are empty: `gcloud dataflow jobs list --region europe-west3 --status=active; gcloud dataproc clusters list --region europe-west3; gcloud compute instances list`.
+
+CI (`.github/workflows/ci.yml`) checks Terraform formatting and validation and the Python tests on every push and pull request.
+
+---
+
 # Cloud Computing and Data Architectures — SRH Hamburg, Winter 2026
 
 Over five weeks you build a freight-analytics data platform on Google Cloud, layer by layer, then redesign it and defend it at an architecture board.
