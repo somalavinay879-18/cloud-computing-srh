@@ -35,3 +35,7 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 - `project/` — brief, report template, marking criteria
 - `architecture/` — reference architecture
 - `event-generator/` — the shipment event generator used from session 2
+
+## How we hear the platform has stopped being fresh
+
+A Cloud Monitoring alert (Terraform in `sessions/10-production-readiness-and-project-lab/starter`) emails us when the oldest unread event in `air-events-dataflow` is older than **45 minutes**, below the 1-hour freshness target of Nordic Home. It was tested on 9 Dec 2026 with a 3-minute threshold: the email arrived about 9 minutes after the test event. The budget alert for $45 per month also fired on 9 Dec with a forecast warning. Nordic Home ships ocean only, so a second alert on Dataflow `system_lag` is the next step.
