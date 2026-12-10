@@ -20,34 +20,7 @@ The company now sells this platform to 25 shippers. Nordic Home stays my launch 
 | HRZ carries most of Nordic Home's volume and is at 50 to 77% on time; NWL delivered 0 of 9 on KRPUS → USLGB | Predictions per carrier and lane, with a **trust flag** where last month's accuracy was below 70% (ADR 005) |
 | My alert email came about 9 minutes after the test event | Kept at 45 minutes, below the 1-hour target; every alert now links to a runbook (ADR 008) |
 
-```mermaid
-flowchart TB
-  subgraph in["1 · Events in (25 shippers, every event has shipper_id)"]
-    feeds["Carrier feeds + daily files"] --> ps["Pub/Sub"]
-  end
-  subgraph keep["2 · Keep everything"]
-    ps --> arch["Raw archive, dual-region<br/>one folder per shipper<br/>(delete a shipper = delete its folder)"]
-    ps --> bronze["BigQuery bronze"]
-  end
-  subgraph clean["3 · Clean once, for everyone"]
-    bronze --> silver["Silver: schema v2 → v1, dedupe"]
-    arch -. rebuild .-> silver
-    silver --> gold["Gold: on-time per carrier, lane, day"]
-  end
-  subgraph nh["4 · New for Nordic Home"]
-    gold --> pred["06:00 predicted arrival<br/>+ last month's accuracy"]
-    gold --> card["Quarterly scorecard<br/>frozen at a cutoff"]
-  end
-  subgraph out["5 · Each shipper sees only its own"]
-    gold --> v["Own dataset of views per shipper"]
-    pred --> v
-    card --> v
-    bench["Market benchmark<br/>only lanes with 5+ shippers"] --> v
-    gold --> bench
-    v --> ops["Ops view"]
-    v --> api["API, quota per shipper"]
-  end
-```
+![Version 2 architecture](docs/architecture/v2.png)
 
 **Removed:** Kafka, GKE, Dataflow, Dataproc. **Added:** archive per shipper, views per shipper, benchmark, predictions, scorecard, API, dev/staging/prod.
 
