@@ -1,0 +1,32 @@
+# Impact of the evolution brief
+
+Launch customer: **SHP02 Nordic Home** (freshness 1 hour, 75% on time on every lane, budget $45 per shipper per month)
+
+I start from my intended design in `docs/architecture/nordic-home.md` (Pub/Sub → BigQuery, raw archive in Cloud Storage, scheduled SQL), not from the workshop platform with Kafka, Dataflow and Dataproc. The always-on parts were already too expensive for one shipper (`docs/cost-estimate.md`), and GKE in one zone can't meet requirement 3.
+
+## Requirement by requirement
+
+| Requirement | What it touches in today's platform | Keep, change, add or remove | Priority |
+|---|---|---|---|
+| 1. From one shipper to 25 | Raw archive (one flat prefix), BigQuery `freight` dataset, live table, ops and exec views | **Keep** Pub/Sub and BigQuery. **Change** the raw archive to one prefix per shipper (`raw/shipper_id=SHP02/dt=...`). **Change** every table to be partitioned by day and clustered by `shipper_id`. **Add** one dataset of authorized views per shipper, the only thing a shipper can read. **Add** an offboarding script that deletes one shipper everywhere. **Add** an onboarding script (Terraform module + one row in a `shippers` table, under 1 hour) | **Now** |
+| 2. Cost per shipper | Billing, budget from session 10 | **Add** labels (`shipper`, `env`) on per-shipper resources and BigQuery job labels, so the bill splits per shipper. **Change** the budget to $45 × 25 = $1,125 a month for production | **Now** |
+| 3. Staying up | GKE cluster in one zone (europe-west3-a), Kafka, single-region bucket | **Remove** GKE and Kafka (zonal). Pub/Sub, BigQuery, Cloud Run and Looker Studio are regional or global and survive one zone. **Change** the raw bucket to dual-region with turbo replication (data copied to the 2nd region within 15 minutes). **Add** a daily copy of the gold datasets to a 2nd region. Region loss: rebuild from the archive, about 4 hours | **Now** for zones, **later** for a faster region failover |
+| 4. A bigger team | Terraform state in Cloud Shell, one project, CI from session 10, alert from session 10 | **Change** state to a Cloud Storage backend. **Add** 3 projects: dev, staging, prod. **Change** CI to run `terraform plan` on pull requests and `apply` on merge, signing in with Workload Identity Federation (no keys in GitHub). **Add** a runbook link in every alert's `documentation` block | **Now** |
+| 5. An API for shippers | Nothing today | **Add** Cloud Run service behind API Gateway. One API key or service account per shipper, mapped to its `shipper_id`; the service only reads that shipper's authorized views. **Add** a per-shipper quota, so one heavy user can't slow the others | **Later** (after isolation is proven; nobody has asked for it by a date) |
+| 6. A market benchmark | Reliability table (`reliability.sql`) | **Add** a daily scheduled query that builds on-time rate per carrier per lane across all shippers, shown only when a lane has **at least 5 shippers and no shipper has more than 40% of its shipments**. Shippers see only the benchmark table, never the inputs | **Now** (it is what the investors pay for, and it is cheap) |
+| Nordic Home 1: predicted arrival + last month's accuracy | Reliability table, live events, schedules | **Add** a BigQuery ML model of arrival delay (carrier, lane, vessel, departure delay, month), retrained weekly. **Add** a daily 06:00 job writing a predicted arrival date for every open container to `predictions` (append-only, one row per container per day). **Add** an accuracy table per lane and carrier for last month (% within ±24 h, mean error), and a **trust flag** when accuracy is below 70% or there are fewer than 10 past shipments | **Now** |
+| Nordic Home 2: quarterly carrier scorecard, never changes | Reliability table, exec view | **Add** a scorecard job that computes on-time per carrier per lane **as of a cutoff time** (only events with `ingest_time` before the cutoff) and appends it to a `scorecards` table with quarter, cutoff, sent time and the Git commit of the SQL. **Add** the sent file (CSV/PDF) in a bucket with object retention, so it can't be overwritten. Any past scorecard is re-produced from the table, or rebuilt from the archive with the same cutoff and commit | **Now** |
+
+## Where the requirements pull against each other
+
+- **Deletion within 30 days vs. the raw archive and the "never changes" scorecards.** The archive and the scorecards are meant never to change, but a shipper that leaves must be gone everywhere within 30 days. **Decision:** deletion wins. Everything is stored per shipper (archive prefix, `shipper_id` cluster, scorecard objects), so one script deletes one shipper. Scorecard files use object retention in *unlocked* mode, which only the offboarding service account may remove. BigQuery time travel (7 days) and fail-safe (7 days) end inside 30 days. The departed shipper's events are also removed from the benchmark at the next daily refresh.
+- **Market benchmark vs. "no shipper may learn anything about another".** On a lane with two shippers, each can work out the other's numbers. **Decision:** show a lane's benchmark only with at least 5 shippers and no single shipper above 40% of the lane's shipments. Otherwise the shipper sees "not enough data on this lane". Some of Nordic Home's lanes may show nothing at first; that is the price of privacy.
+- **Staying up (region loss) vs. $45 per shipper.** A hot standby in a 2nd region would double the cost. **Decision:** survive a zone with managed regional services; survive a region with a dual-region archive (at most about 20 minutes of data lost) and a rebuild (about 4 hours). The 99.5% target allows 3.6 hours a month, so a region loss would use one month's allowance. I'd tell the company this, and offer a hot standby later if a shipper pays for it.
+- **Immutable scorecards vs. late events.** A late event can change a quarter's real on-time rate after the scorecard was sent. **Decision:** the sent scorecard stays as sent. The live reliability table shows the corrected number, and the next scorecard can note the difference.
+
+## Assumptions (would ask the company)
+
+- Every shipper's events carry `shipper_id` (the generator already adds it).
+- "Available" means the ops view answers, even if the data is up to 1 hour old.
+- Nordic Home's planners read predictions in the ops view; no new tool is needed.
+- A shipper that leaves doesn't need its scorecards kept after deletion.
