@@ -8,6 +8,62 @@ My fork of the course repo. My launch customer is **SHP02 Nordic Home**, a furni
 | Reliability | 75% on time on every lane | 3 of 4 lanes miss it, driven by carriers HRZ, KST, NWL and ORS (`docs/metrics.md`). Per carrier and day in `docs/lambda-vs-kappa.md` |
 | Budget | $45 per month | Spent €21.33 so far. About $250 to $320 a month if the workshop platform ran 24/7, so I designed a lighter one (`docs/cost-estimate.md`) |
 
+## Version 2: what I'd build for 25 shippers (evolution brief, Dec 2026)
+
+The company now sells this platform to 25 shippers. Nordic Home stays my launch customer, with two new asks: **a predicted arrival date every morning for each open container**, and **a quarterly carrier scorecard that never changes once sent**. My redesign is shaped by what went wrong or cost too much in my own workshops:
+
+| What I saw in my own project | What v2 does about it |
+|---|---|
+| €21.33 spent by 9 Dec, mostly the GKE cluster fee (€17.07) while it sat at 0 nodes; the $45 budget alert fired with a forecast warning | No clusters at all. Pub/Sub, BigQuery and Cloud Run only: about **$3.70 per shipper** a month at 25 shippers (`docs/cost-estimate.md`) |
+| Kafka ran on one node in europe-west3-a: one zone failure would stop everything | Only regional or global managed services; dual-region raw archive (ADR 007) |
+| The stream dropped **86 schema v2 events**; Spark kept them with a NULL carrier. Only my Databricks silver step got all 727 shipments right | One silver step in BigQuery maps v2 to v1 for every shipper, before anything else reads the data |
+| HRZ carries most of Nordic Home's volume and is at 50 to 77% on time; NWL delivered 0 of 9 on KRPUS → USLGB | Predictions per carrier and lane, with a **trust flag** where last month's accuracy was below 70% (ADR 005) |
+| My alert email came about 9 minutes after the test event | Kept at 45 minutes, below the 1-hour target; every alert now links to a runbook (ADR 008) |
+
+```mermaid
+flowchart TB
+  subgraph in["1 · Events in (25 shippers, every event has shipper_id)"]
+    feeds["Carrier feeds + daily files"] --> ps["Pub/Sub"]
+  end
+  subgraph keep["2 · Keep everything"]
+    ps --> arch["Raw archive, dual-region<br/>one folder per shipper<br/>(delete a shipper = delete its folder)"]
+    ps --> bronze["BigQuery bronze"]
+  end
+  subgraph clean["3 · Clean once, for everyone"]
+    bronze --> silver["Silver: schema v2 → v1, dedupe"]
+    arch -. rebuild .-> silver
+    silver --> gold["Gold: on-time per carrier, lane, day"]
+  end
+  subgraph nh["4 · New for Nordic Home"]
+    gold --> pred["06:00 predicted arrival<br/>+ last month's accuracy"]
+    gold --> card["Quarterly scorecard<br/>frozen at a cutoff"]
+  end
+  subgraph out["5 · Each shipper sees only its own"]
+    gold --> v["Own dataset of views per shipper"]
+    pred --> v
+    card --> v
+    bench["Market benchmark<br/>only lanes with 5+ shippers"] --> v
+    gold --> bench
+    v --> ops["Ops view"]
+    v --> api["API, quota per shipper"]
+  end
+```
+
+**Removed:** Kafka, GKE, Dataflow, Dataproc. **Added:** archive per shipper, views per shipper, benchmark, predictions, scorecard, API, dev/staging/prod.
+
+| Decision | Where |
+|---|---|
+| How 25 shippers share tables but never see each other, and how one is deleted | [ADR 004](docs/adr/004-multi-tenancy-and-deletion.md) |
+| Predicted arrival with BigQuery ML | [ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md) |
+| Scorecard that never changes | [ADR 006](docs/adr/006-immutable-quarterly-scorecard.md) |
+| Zone and region failures | [ADR 007](docs/adr/007-staying-up-zone-and-region.md) |
+| Environments and CI/CD | [ADR 008](docs/adr/008-environments-and-ci-cd.md) |
+| Every requirement, priority and trade-off | [docs/redesign/impact.md](docs/redesign/impact.md) |
+| Detailed v2 diagram | [docs/architecture/v2.md](docs/architecture/v2.md) |
+| How I'd move there without losing data | [docs/redesign/migration-plan.md](docs/redesign/migration-plan.md) |
+
+The rest of this README describes the platform **as it runs today** (version 1).
+
 ## What the platform does for Nordic Home
 - **Ops view (live):** every shipment event (booked, loaded, departed, delayed, arrived) lands in BigQuery within seconds, so ops sees containers at risk well inside 1 hour.
 - **Exec view (batch):** a **carrier reliability table** per carrier and arrival day (`reliability.sql`), and delay per lane, so Nordic Home can choose carriers that meet 75% on time.
