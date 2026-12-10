@@ -27,7 +27,7 @@ We chose **option 4**, with the raw archive stored as `raw/shipper_id=<id>/dt=<d
 - Onboarding is one Terraform module call (dataset, views, API key, labels) and one row in a `shippers` table: under an hour.
 
 ## Consequences
-- **Cost:** about the same as one shared platform; clustering keeps per-shipper queries and deletes small. No per-shipper compute.
+- **Cost:** about $1.40 per shipper per month (its events, archive, storage and queries: $0.08 + $0.20 + $0.12 + $1.00 in `docs/cost-estimate.md`), inside the $3.70 total. About the same as one shared platform; clustering keeps per-shipper queries and deletes small. No per-shipper compute.
 - **Freshness:** unchanged; views read the same hourly gold tables, so Nordic Home keeps its 1-hour target.
 - **Complexity:** 25 view datasets to manage, all from one Terraform module. A test in CI checks that every view filters on `shipper_id` and that a test shipper's key returns no other shipper's rows.
 - **What gets harder:** a shipper that wants its own encryption keys or its own region would need option 1 for that shipper. Deleting from the shared tables rewrites data, so offboarding runs as a monthly batch, not instantly.
