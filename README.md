@@ -8,9 +8,38 @@ My fork of the course repo. My launch customer is **SHP02 Nordic Home**, a furni
 | Reliability | 75% on time on every lane | 3 of 4 lanes miss it, driven by carriers HRZ, KST, NWL and ORS (`docs/metrics.md`). Per carrier and day in `docs/lambda-vs-kappa.md` |
 | Budget | $45 per month | Spent €21.33 so far. About $250 to $320 a month if the workshop platform ran 24/7, so I designed a lighter one (`docs/cost-estimate.md`) |
 
-**Version 1: the platform I built in the workshops**
+## Version 1: what I built in the workshops (sessions 1 to 10)
+
+The reference platform from session 3, built step by step in my own project `thematic-fort-515117-a6` for one customer, Nordic Home. It is a **Lambda architecture**: shipment events stream through a **speed layer** because ops must see containers at risk within the hour, and carrier files arrive daily, so a **batch layer** rebuilds the carrier reliability table.
+
+| Layer | What I built | Session |
+|---|---|---|
+| Batch: storage | Raw bucket in Cloud Storage, BigQuery dataset `freight`, bookings, rates and schedules loaded | 1 to 2 |
+| Speed: ocean events | Event generator on GKE, Kafka (Strimzi) on GKE, topic `ocean-events` | 4 to 5 |
+| Speed: air events | App Engine webhook into Pub/Sub `air-events` | 6 |
+| Speed: processing | Dataflow streaming job: parse, deduplicate, window, write to BigQuery `live_events` and a raw copy to Cloud Storage | 7 |
+| Batch: rebuild | Dataproc Spark rebuilds `carrier_reliability_batch` from the archive | 8 |
+| Batch: cleaning | Databricks silver step, the only one that got all 727 shipments right | 9 |
+| Running it | Monitoring alert at 45 minutes, dashboard, $45 budget | 10 |
+
+| What v1 achieved | Where it fell short |
+|---|---|
+| Live table about 4 seconds behind, far inside the 1-hour target | Kafka ran on one node in europe-west3-a: one zone failure stops everything |
+| Reliability per carrier and lane: 3 of 4 lanes miss 75% | The stream dropped 86 schema v2 events; Spark kept them with a NULL carrier |
+| Alert email about 9 minutes after the test event | €21.33 spent by 9 Dec, mostly the GKE cluster fee while at 0 nodes; about $250 to $320 a month if run 24/7 |
+| Every event kept in a raw archive, so tables can be rebuilt | Built for one shipper only, in one project, with some IAM roles set by hand |
 
 ![Version 1 architecture](architecture/v1.png)
+
+**Built:** Kafka on GKE, Pub/Sub, App Engine, Dataflow, Cloud Storage, Dataproc, BigQuery, Databricks, Monitoring. **Weak spots:** always-on clusters, single zone, one shipper, no dev/staging/prod.
+
+| Decision | Where |
+|---|---|
+| Lambda with a light speed layer | [ADR 001](docs/adr/001-processing-pattern.md) |
+| Pub/Sub, not Kafka, for Nordic Home | [ADR 002](docs/adr/002-pubsub-not-kafka.md) |
+| BigQuery, not Databricks | [ADR 003](docs/adr/003-bigquery-not-databricks.md) |
+| Lambda vs Kappa comparison | [docs/lambda-vs-kappa.md](docs/lambda-vs-kappa.md) |
+| Design I'd run for Nordic Home only | [docs/architecture/nordic-home.md](docs/architecture/nordic-home.md) |
 
 ## Version 2: what I'd build for 25 shippers (evolution brief, Dec 2026)
 
