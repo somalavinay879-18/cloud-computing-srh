@@ -10,7 +10,7 @@ My fork of the course repo. My launch customer is **SHP02 Nordic Home**, a furni
 
 **Version 1: the platform I built in the workshops**
 
-![Version 1 architecture](docs/architecture/v1.png)
+![Version 1 architecture](architecture/v1.png)
 
 ## Version 2: what I'd build for 25 shippers (evolution brief, Dec 2026)
 
