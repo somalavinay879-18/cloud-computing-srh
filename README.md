@@ -8,6 +8,10 @@ My fork of the course repo. My launch customer is **SHP02 Nordic Home**, a furni
 | Reliability | 75% on time on every lane | 3 of 4 lanes miss it, driven by carriers HRZ, KST, NWL and ORS (`docs/metrics.md`). Per carrier and day in `docs/lambda-vs-kappa.md` |
 | Budget | $45 per month | Spent €21.33 so far. About $250 to $320 a month if the workshop platform ran 24/7, so I designed a lighter one (`docs/cost-estimate.md`) |
 
+**Version 1: the platform I built in the workshops**
+
+![Version 1 architecture](docs/architecture/v1.png)
+
 ## Version 2: what I'd build for 25 shippers (evolution brief, Dec 2026)
 
 The company now sells this platform to 25 shippers. Nordic Home stays my launch customer, with two new asks: **a predicted arrival date every morning for each open container**, and **a quarterly carrier scorecard that never changes once sent**. My redesign is shaped by what went wrong or cost too much in my own workshops:
