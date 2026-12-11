@@ -47,6 +47,19 @@ Running every hour of a 30-day month (730 hours), as the workshops built it. Pri
   - Estimated total: **under $10 per month**, well inside $90.
 - **What Nordic Home would lose:** freshness drops from seconds to up to an hour, which still meets their target. Kafka's long replay goes away, but the Cloud Storage archive can still rebuild any table. Windowed real-time aggregates in Dataflow go away, and Nordic Home doesn't need them.
 
+## After the budget change (11 December 2026)
+
+The course raised Nordic Home's launch budget from **$45 to $90 a month**, and set the redesign's average at **half the launch budget**. Compared with the new numbers:
+
+| | Budget before | Budget now | My estimate | Fits? |
+|---|---|---|---|---|
+| **Platform (v1), workshop version, 24/7** | $45 | **$90** | about $250 to $320 | **No**, still about 3 times over. Kafka's node alone (about $115) or the Dataflow worker alone (about $120) is more than $90 |
+| **Platform, my lighter design for Nordic Home** (`docs/architecture/nordic-home.md`) | $45 | **$90** | under $10 | **Yes**, it already fitted |
+| **Redesign (v2), per shipper at 25** | $45 | **$45** (half of $90) | about $3.70 | **Yes**, it already fitted |
+| **Redesign (v2), all 25** | $1,125 | **$1,125** | about $93 | **Yes**, it already fitted |
+
+**Nothing in my design changes.** The redesign budget per shipper is the same as before, so there is no new room there. The platform budget doubled, but nothing I dropped fits into the extra $45: a Dataflow streaming worker or Kafka on GKE each costs more than the whole $90, and Nordic Home's 1-hour target doesn't need them. I keep ranking what comes now, later or not at all in `docs/redesign/impact.md`.
+
 ## Cost at 25 shippers (evolution brief)
 
 The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times today's events: roughly 100,000 events a day, 3 GB a month. List prices for europe-west3, checked on 11 December 2026 **without the free trial credit and without any free tier** (see the price check below), so the real bill would be lower.
