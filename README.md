@@ -40,6 +40,7 @@ The reference platform from session 3, built step by step in my own project `the
 | BigQuery, not Databricks | [ADR 003](docs/adr/003-bigquery-not-databricks.md) |
 | Lambda vs Kappa comparison | [docs/lambda-vs-kappa.md](docs/lambda-vs-kappa.md) |
 | Design I'd run for Nordic Home only | [docs/architecture/nordic-home.md](docs/architecture/nordic-home.md) |
+| 10× the volume, and 30% over budget | [docs/what-if.md](docs/what-if.md) |
 
 ## Version 2: what I'd build for 25 shippers (evolution brief, Dec 2026)
 
