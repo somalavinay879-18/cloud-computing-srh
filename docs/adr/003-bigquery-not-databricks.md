@@ -22,7 +22,7 @@ We chose **BigQuery (option 1)**, and kept the lakehouse ideas:
 - BigQuery's 7-day time travel covers mistakes like the overwrite I tested in Databricks.
 
 ## Consequences
-- **Cost:** BigQuery storage and queries at this volume stay inside the free tier or a few cents a month.
+- **Cost:** BigQuery storage and queries at this volume cost a few cents a month at list price, with no free tier.
 - **Freshness:** the gold table is rebuilt hourly, inside the 1-hour target. The live table updates within seconds.
 - **Complexity:** one platform, one place for access, monitoring and billing.
 - **What gets harder:** heavier data science (the carrier delay model reached 0.676 accuracy against a 0.569 baseline) would be easier with notebooks and MLflow. If Nordic Home wants delay prediction as a product, or data volume grows a lot, a lakehouse should be reconsidered in a new ADR.

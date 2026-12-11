@@ -21,7 +21,7 @@ From today's platform (Kafka on GKE, Dataflow, Dataproc, one flat raw archive, o
 
 ## Cost while you migrate
 
-Old and new run side by side for about three weeks (phases 2 and 3). The old platform costs about $250 to $320 a month if it runs all the time, the new one about $93, so roughly **$300 extra once**, then the old cost stops in phase 5.
+Old and new run side by side for about three weeks (phases 2 and 3). The old platform costs about $320 a month if it runs all the time (no free tier), the new one about $93, so roughly **$230 extra once** (three weeks of the old platform), then the old cost stops in phase 5.
 
 ## Timeline
 

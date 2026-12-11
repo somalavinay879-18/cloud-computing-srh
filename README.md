@@ -12,7 +12,7 @@ Vinay Somala · Cloud Computing and Data Architectures (k_ADSA_025), SRH Hamburg
 |---|---|---|---|
 | Freshness | Data at most **1 hour** old | About **4 seconds** behind ([dataflow.md](docs/dataflow.md)) | Raw events in BigQuery within minutes, reliability tables rebuilt **hourly** |
 | Reliability | **75% on time** on every lane | **3 of 4 lanes miss it**, driven by carriers HRZ, KST, NWL and ORS ([metrics.md](docs/metrics.md)). This is the carriers' performance, which the platform measures | A **predicted arrival** for every open container each morning, with a trust flag, and a **quarterly carrier scorecard** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md), [ADR 006](docs/adr/006-immutable-quarterly-scorecard.md)) |
-| Budget | **$90 a month** (was $45 until 11 Dec). At 25 shippers: **$45 per shipper** on average | €21.33 spent in the workshops; about **$250 to $320 a month** if run 24/7 ([cost-estimate.md](docs/cost-estimate.md)) | About **$93 a month for all 25**, $3.70 per shipper, at list prices without free tiers |
+| Budget | **$90 a month** (was $45 until 11 Dec). At 25 shippers: **$45 per shipper** on average | €21.33 spent in the workshops; about **$320 a month** if run 24/7 with no free tier ([cost-estimate.md](docs/cost-estimate.md)) | About **$93 a month for all 25**, $3.70 per shipper, at list prices without free tiers |
 | Staying up | New in the brief: **99.5%** available | Kafka on one node in one zone | Survives a zone; after a region loss at most about 20 minutes of data lost, rebuilt in about 4 hours ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
 
 ## 2. The architecture at a glance
@@ -53,7 +53,7 @@ Built in my own project `thematic-fort-515117-a6` (europe-west3), sessions 1 to 
 
 | What I saw in v1 | What v2 does about it |
 |---|---|
-| €17.07 of my €21.33 was the GKE cluster fee while it had 0 nodes; 24/7 the platform would cost $250 to $320 a month | No clusters at all: about **$3.70 per shipper** a month ([cost-estimate.md](docs/cost-estimate.md)) |
+| €17.07 of my €21.33 was the GKE cluster fee while it had 0 nodes; 24/7 the platform would cost about $320 a month | No clusters at all: about **$3.70 per shipper** a month ([cost-estimate.md](docs/cost-estimate.md)) |
 | Kafka ran on one node in europe-west3-a | Only regional or global services, and a dual-region archive ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
 | The stream dropped **86 schema v2 events**; only my Databricks silver step got all 727 shipments right | One silver step in BigQuery maps v2 to v1 for every shipper |
 | 3 of 4 lanes miss 75%; NWL delivered 0 of 9 on KRPUS → USLGB | Predicted arrival per container, with a **trust flag** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md)) |

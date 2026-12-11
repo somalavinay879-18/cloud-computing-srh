@@ -2,6 +2,9 @@
 
 Launch customer: SHP02 Nordic Home (budget $90 per month, raised from $45 on 11 December 2026)
 
+
+**Assumption for every estimate in this file:** the company has used up all free trials, free credits and free tiers, so every service is paid at list price from the first byte. Real spend below is shown with all credits unticked for the same reason.
+
 ## What you've spent so far
 
 From **Billing → Reports**: project `thematic-fort-515117-a6`, 16 November to 9 December 2026, grouped by **Service**, with **all savings and credits unticked**. The billing account is in euros. This project carries the platform from session 4 onwards; sessions 1 to 3 ran in an earlier project and are not included.
@@ -9,16 +12,16 @@ From **Billing → Reports**: project `thematic-fort-515117-a6`, 16 November to 
 | Service | Spent so far | What it was |
 |---|---|---|
 | Compute Engine | €2.18 | The GKE node (e2-standard-4), only during workshops, scaled to 0 nodes in between |
-| Kubernetes Engine | €17.07 | The GKE cluster management fee, billed every hour while the cluster exists, even with 0 nodes (normally covered by the free tier for one zonal cluster) |
+| Kubernetes Engine | €17.07 | The GKE cluster management fee, billed every hour while the cluster exists, even with 0 nodes (paid in full: no free tier assumed) |
 | Dataflow | €0.21 | The live job (session 7) and the replay job (session 8), each running about 20 to 60 minutes |
 | Dataproc | €0.00 | The `freight-spark` cluster, about 10 minutes in session 8 |
-| BigQuery | €0.00 | Small tables and queries, inside the free tier |
+| BigQuery | €0.00 | Small tables and queries, a few cents at list price |
 | Cloud Storage | €0.00 | The raw archive (2 MB) and Dataflow staging files |
 | Pub/Sub | €0.00 | Air events (session 6), a few hundred messages |
 | App Engine | €0.00 | The webhook (session 6), scales to zero |
 | Networking | €1.77 | Traffic between the node, Kafka, Dataflow workers and the internet |
 | Cloud Monitoring | €0.09 | Metrics for the dashboard and the alert |
-| **Total** | **€21.33** | All paid by the free-trial credit. The December forecast is about €50 if the cluster stays as it is |
+| **Total** | **€21.33** | Paid at the time by the free-trial credit; without credits it is what the company would pay in cash. The December forecast is about €50 if the cluster stays as it is |
 
 The budget alert (set at $45 in session 10, before the budget rose to $90) already sent its forecast warning: at this rate the project is on track to pass $45 in December, even though almost nothing runs between sessions. The cluster's management fee alone uses most of it.
 
@@ -29,22 +32,22 @@ Running every hour of a 30-day month (730 hours), as the workshops built it. Pri
 | Part of your platform | What runs | Per month |
 |---|---|---|
 | GKE node for Kafka | 1 × e2-standard-4 (4 vCPU, 16 GB), 730 h, plus a 30 GB boot disk | about $115 |
-| GKE cluster fee | 1 zonal Standard cluster, $0.10 per hour (the free tier covers one zonal cluster per billing account) | $73, or $0 with the free tier |
+| GKE cluster fee | 1 zonal Standard cluster, $0.10 per hour, paid in full | $73 |
 | Kafka storage | 3 × 10 GB persistent disks | about $5 |
 | Dataflow (speed layer) | 1 streaming worker, e2-standard-2, 730 h, plus Streaming Engine | about $120 |
 | Batch rebuild (Lambda) | BigQuery scheduled query over the archive, hourly, or Dataproc Serverless | under $5 |
 | Pub/Sub, BigQuery, Cloud Storage, Monitoring | Small volumes: a few thousand events a day, a few GB stored | under $5 |
 | Networking | Traffic between the parts | about $5 |
-| **Total** | | **about $250 per month with the free tier, about $320 without** |
+| **Total** | | **about $320 per month** |
 
 ## Against the budget
 
-- **Over by about $160 to $230 per month**, roughly 3 to 3.5 times Nordic Home's $90 budget.
+- **Over by about $230 per month**, roughly 3.5 times Nordic Home's $90 budget.
 - **The most expensive parts are the always-on compute:** the GKE node that runs Kafka and the Dataflow streaming worker, each above $100 per month. Together they deliver freshness in seconds, but Nordic Home only needs **1 hour**.
 - **What I'd change first:** drop the always-on parts, as in my Lambda choice (`docs/lambda-vs-kappa.md`).
   - Ocean events go straight to **Pub/Sub** instead of Kafka on GKE. A **BigQuery subscription** writes them to the live table, and a **Cloud Storage subscription** keeps the raw archive. Both cost cents at this volume.
   - The reliability table is rebuilt by an **hourly BigQuery scheduled query** over the archive, using the same `reliability.sql` with the schema v2 fix.
-  - Estimated total: **under $10 per month**, well inside $90.
+  - Estimated total: **under $10 per month** at list price with no free tier (a few GB stored, hourly queries scanning a few MB each, a few thousand Pub/Sub messages a day), well inside $90.
 - **What Nordic Home would lose:** freshness drops from seconds to up to an hour, which still meets their target. Kafka's long replay goes away, but the Cloud Storage archive can still rebuild any table. Windowed real-time aggregates in Dataflow go away, and Nordic Home doesn't need them.
 
 ## After the budget change (11 December 2026)
@@ -53,7 +56,7 @@ The course raised Nordic Home's launch budget from **$45 to $90 a month**, and s
 
 | | Budget before | Budget now | My estimate | Fits? |
 |---|---|---|---|---|
-| **Platform (v1), workshop version, 24/7** | $45 | **$90** | about $250 to $320 | **No**, still about 3 times over. Kafka's node alone (about $115) or the Dataflow worker alone (about $120) is more than $90 |
+| **Platform (v1), workshop version, 24/7** | $45 | **$90** | about $320 | **No**, still about 3.5 times over. Kafka's node alone (about $115) or the Dataflow worker alone (about $120) is more than $90 |
 | **Platform, my lighter design for Nordic Home** (`docs/architecture/nordic-home.md`) | $45 | **$90** | under $10 | **Yes**, it already fitted |
 | **Redesign (v2), per shipper at 25** | $45 | **$45** (half of $90) | about $3.70 | **Yes**, it already fitted |
 | **Redesign (v2), all 25** | $1,125 | **$1,125** | about $93 | **Yes**, it already fitted |
@@ -94,6 +97,6 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 **Result:** the total stays at **about $93 a month, about $3.70 per shipper**. Nothing above relies on the free trial or the free tiers (1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage), which would make the real bill lower. The figures that are still estimates are the volumes (TiB scanned, API calls), not the prices.
 
 - **Against the budget:** the brief allows half of Nordic Home's $90 launch budget as the average per shipper, so $45. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
-- **Why so far below the workshop platform:** the workshop version cost $250 to $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.
+- **Why so far below the workshop platform:** the workshop version would cost about $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.
 - **The 26th shipper adds** only its per-shipper parts: about **$1.70 a month** (events, storage, its queries and API traffic), plus under an hour to onboard. The shared parts don't change.
 - **Risk:** BigQuery queries are the biggest and least certain line. A shipper's dashboard refreshing every minute could multiply it. I'd cap it with a per-shipper quota and by labelling every job with `shipper`, so the bill shows who uses what.
