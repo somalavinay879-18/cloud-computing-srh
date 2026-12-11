@@ -1,0 +1,73 @@
+# Cost estimate
+
+Launch customer: SHP02 Nordic Home (budget $45 per month)
+
+## What you've spent so far
+
+From **Billing → Reports**: project `thematic-fort-515117-a6`, 16 November to 9 December 2026, grouped by **Service**, with **all savings and credits unticked**. The billing account is in euros. This project carries the platform from session 4 onwards; sessions 1 to 3 ran in an earlier project and are not included.
+
+| Service | Spent so far | What it was |
+|---|---|---|
+| Compute Engine | €2.18 | The GKE node (e2-standard-4), only during workshops, scaled to 0 nodes in between |
+| Kubernetes Engine | €17.07 | The GKE cluster management fee, billed every hour while the cluster exists, even with 0 nodes (normally covered by the free tier for one zonal cluster) |
+| Dataflow | €0.21 | The live job (session 7) and the replay job (session 8), each running about 20 to 60 minutes |
+| Dataproc | €0.00 | The `freight-spark` cluster, about 10 minutes in session 8 |
+| BigQuery | €0.00 | Small tables and queries, inside the free tier |
+| Cloud Storage | €0.00 | The raw archive (2 MB) and Dataflow staging files |
+| Pub/Sub | €0.00 | Air events (session 6), a few hundred messages |
+| App Engine | €0.00 | The webhook (session 6), scales to zero |
+| Networking | €1.77 | Traffic between the node, Kafka, Dataflow workers and the internet |
+| Cloud Monitoring | €0.09 | Metrics for the dashboard and the alert |
+| **Total** | **€21.33** | All paid by the free-trial credit. The December forecast is about €50 if the cluster stays as it is |
+
+The budget already sent its forecast warning: at this rate the project is on track to pass $45 in December, even though almost nothing runs between sessions. The cluster's management fee alone uses most of it.
+
+## What it would cost for a month in production
+
+Running every hour of a 30-day month (730 hours), as the workshops built it. Prices are approximate list prices for europe-west3 (Frankfurt), without credits; check them in the [pricing calculator](https://cloud.google.com/products/calculator).
+
+| Part of your platform | What runs | Per month |
+|---|---|---|
+| GKE node for Kafka | 1 × e2-standard-4 (4 vCPU, 16 GB), 730 h, plus a 30 GB boot disk | about $115 |
+| GKE cluster fee | 1 zonal Standard cluster, $0.10 per hour (the free tier covers one zonal cluster per billing account) | $73, or $0 with the free tier |
+| Kafka storage | 3 × 10 GB persistent disks | about $5 |
+| Dataflow (speed layer) | 1 streaming worker, e2-standard-2, 730 h, plus Streaming Engine | about $120 |
+| Batch rebuild (Lambda) | BigQuery scheduled query over the archive, hourly, or Dataproc Serverless | under $5 |
+| Pub/Sub, BigQuery, Cloud Storage, Monitoring | Small volumes: a few thousand events a day, a few GB stored | under $5 |
+| Networking | Traffic between the parts | about $5 |
+| **Total** | | **about $250 per month with the free tier, about $320 without** |
+
+## Against the budget
+
+- **Over by about $205 per month**, roughly 5 to 6 times Nordic Home's $45 budget.
+- **The most expensive parts are the always-on compute:** the GKE node that runs Kafka and the Dataflow streaming worker, each above $100 per month. Together they deliver freshness in seconds, but Nordic Home only needs **1 hour**.
+- **What I'd change first:** drop the always-on parts, as in my Lambda choice (`docs/lambda-vs-kappa.md`).
+  - Ocean events go straight to **Pub/Sub** instead of Kafka on GKE. A **BigQuery subscription** writes them to the live table, and a **Cloud Storage subscription** keeps the raw archive. Both cost cents at this volume.
+  - The reliability table is rebuilt by an **hourly BigQuery scheduled query** over the archive, using the same `reliability.sql` with the schema v2 fix.
+  - Estimated total: **under $10 per month**, well inside $45.
+- **What Nordic Home would lose:** freshness drops from seconds to up to an hour, which still meets their target. Kafka's long replay goes away, but the Cloud Storage archive can still rebuild any table. Windowed real-time aggregates in Dataflow go away, and Nordic Home doesn't need them.
+
+## Cost at 25 shippers (evolution brief)
+
+The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times today's events: roughly 100,000 events a day, 3 GB a month. Approximate list prices for europe-west3 without credits; to be checked in the pricing calculator tomorrow.
+
+| Part | Shared or per shipper | Per month, all 25 | Per shipper |
+|---|---|---|---|
+| Pub/Sub (2 topics, BigQuery + Cloud Storage subscriptions) | Per shipper (grows with events) | about $2 | $0.08 |
+| Raw archive, dual-region with turbo replication | Per shipper | about $5 (grows about 3 GB a month) | $0.20 |
+| BigQuery storage (bronze, silver, gold, predictions, scorecards) | Per shipper | about $3 | $0.12 |
+| BigQuery queries (hourly gold rebuild, dashboards, API reads) | Per shipper | about $25 | $1.00 |
+| BigQuery ML (weekly training, daily predictions) | Shared | about $5 | $0.20 |
+| Benchmark (daily) | Shared | about $1 | $0.04 |
+| Gold copy in a 2nd region | Per shipper | about $2 | $0.08 |
+| API Gateway + Cloud Run (1 instance always warm) | Shared | about $20 | $0.80 |
+| Ops view (Looker Studio) | Shared | $0 | $0 |
+| Monitoring, logging, alerts | Shared | about $10 | $0.40 |
+| Dev and staging projects (small data, switched off when idle) | Shared | about $15 | $0.60 |
+| Networking (API egress) | Per shipper | about $5 | $0.20 |
+| **Total** | | **about $93** | **about $3.70** |
+
+- **Against the budget:** Nordic Home's $45 is now the average per shipper. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
+- **Why so far below the workshop platform:** the workshop version cost $250 to $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.
+- **The 26th shipper adds** only its per-shipper parts: about **$1.70 a month** (events, storage, its queries and API traffic), plus under an hour to onboard. The shared parts don't change.
+- **Risk:** BigQuery queries are the biggest and least certain line. A shipper's dashboard refreshing every minute could multiply it. I'd cap it with a per-shipper quota and by labelling every job with `shipper`, so the bill shows who uses what.

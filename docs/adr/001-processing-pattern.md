@@ -1,7 +1,7 @@
 # ADR 001: Lambda architecture with a lightweight speed layer
 
 ## Status
-Proposed
+Accepted
 
 Date: 2026-11-20
 
