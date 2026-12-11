@@ -1,6 +1,6 @@
 # Week 3: one platform, two architectures, and a lakehouse
 
-Launch customer: **SHP02 Nordic Home**. Ocean only, 4 lanes. Targets: freshness **1 hour**, reliability **75% on time on every lane**, budget **$45 per month**.
+Launch customer: **SHP02 Nordic Home**. Ocean only, 4 lanes. Targets: freshness **1 hour**, reliability **75% on time on every lane**, budget **$90 per month** (raised from $45 on 11 December 2026).
 
 ## Both versions work
 
@@ -37,6 +37,6 @@ The lane alone is worse than guessing "on time". Knowing the carrier is what mak
 
 **Where it wouldn't, for now:**
 - The data is small (a few thousand events a day) and is already in BigQuery and Cloud Storage. BigQuery gives us SQL, scheduled queries, time travel (7 days) and BigQuery ML without a second platform.
-- A second platform means a second bill, a second login and copying data out of Google Cloud, which doesn't fit $45 per month.
+- A second platform means a second bill, a second login and copying data out of Google Cloud, which doesn't fit $90 per month.
 
 **My choice:** stay on BigQuery for Nordic Home, and take the lakehouse ideas with us: a bronze/silver/gold layout in BigQuery datasets, the v2 mapping in silver, and the gold reliability table built by one scheduled query. A lakehouse like Databricks becomes worth it if data volume grows a lot, or if ML becomes a main product.

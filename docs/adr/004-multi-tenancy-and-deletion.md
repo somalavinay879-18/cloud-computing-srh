@@ -11,7 +11,7 @@ The platform goes from one shipper (SHP02 Nordic Home) to 25, with about four ti
 - A shipper that leaves must be deleted everywhere within 30 days, including the raw archive.
 - Adding the 25th shipper must be routine, not a redesign.
 
-Budget: Nordic Home's $45 per month is now the average per shipper, so $1,125 a month for 25. Data stays small: about 100,000 events a day for all 25, a few GB a month. Every event already carries `shipper_id`.
+Budget: Nordic Home's launch budget is $90 per month, and the brief allows half of it as the average per shipper: $45, so $1,125 a month for 25. Data stays small: about 100,000 events a day for all 25, a few GB a month. Every event already carries `shipper_id`.
 
 ## Options considered
 1. **One project per shipper:** the strongest separation, but 25 copies of every pipeline, 25 sets of Terraform to apply, and the benchmark has to read across 25 projects. Onboarding means a new project every time.

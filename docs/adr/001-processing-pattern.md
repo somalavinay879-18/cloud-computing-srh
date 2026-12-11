@@ -11,7 +11,7 @@ around container arrivals. Ocean only, 4 lanes. Targets:
 
 - **Freshness:** 1 hour
 - **Reliability:** 75% on time on every lane
-- **Budget:** $45 per month
+- **Budget:** $90 per month (raised from $45 on 11 December 2026)
 
 Delay per lane, October 2026 (`docs/metrics.md`):
 
@@ -48,11 +48,11 @@ Reasons:
 - The data arrives in two shapes, so two paths match the sources; Kappa would force daily files into a stream for no gain.
 - Nordic Home's freshness target is 1 hour, not seconds, so the speed layer does not need a stream processor.
 - The reliability metrics are computed over weeks, which is a batch job by nature.
-- Without always-on streaming workers, the platform can stay under $45 per month.
+- Without always-on streaming workers, the platform can stay under $90 per month.
 
 ## Consequences
 - **Cost:** Pub/Sub, BigQuery storage and queries, and Cloud Storage for a few MB a month should
-  stay well under $45. An always-on Dataflow streaming job would likely use most of the budget
+  stay well under $90. An always-on Dataflow streaming job would likely use most of the budget
   by itself; check both in the Google Cloud pricing calculator.
 - **Freshness:** events reach BigQuery within seconds, well inside the 1-hour target; the
   reliability scorecard is up to a day old, which is fine for a weekly carrier decision.

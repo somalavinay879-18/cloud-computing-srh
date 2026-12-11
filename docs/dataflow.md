@@ -20,4 +20,4 @@ Nordic Home's freshness target is 1 hour. Measured:
 That is seconds to minutes behind, far inside the 1-hour target.
 
 ## One thing I would change
-For Nordic Home I would not keep an always-on Dataflow job: the target is 1 hour and the budget is $45 per month, and a streaming worker bills every hour. A Pub/Sub BigQuery subscription (as in session 6) or a scheduled batch job every 15-30 minutes would meet the target for a fraction of the cost. Dataflow becomes worth it only if the target tightens to minutes or needs windowed aggregates in real time.
+For Nordic Home I would not keep an always-on Dataflow job: the target is 1 hour and the budget is $90 per month, and a streaming worker bills every hour. A Pub/Sub BigQuery subscription (as in session 6) or a scheduled batch job every 15-30 minutes would meet the target for a fraction of the cost. Dataflow becomes worth it only if the target tightens to minutes or needs windowed aggregates in real time.

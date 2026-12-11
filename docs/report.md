@@ -2,7 +2,7 @@
 
 Vinay Somala · Cloud Computing and Data Architectures, SRH Hamburg, winter 2026
 
-Launch customer **SHP02 Nordic Home**: ocean only, 4 lanes (NLRTM → USHOU, DEHAM → USNYC, KRPUS → USLGB, SGSIN → BEANR). Targets: freshness **1 hour**, reliability **75% on time on every lane**, budget **$45 per month**.
+Launch customer **SHP02 Nordic Home**: ocean only, 4 lanes (NLRTM → USHOU, DEHAM → USNYC, KRPUS → USLGB, SGSIN → BEANR). Targets: freshness **1 hour**, reliability **75% on time on every lane**, budget **$90 per month** (raised from $45 on 11 December 2026).
 
 ## 1. Architecture and why
 
@@ -17,11 +17,11 @@ Nordic Home plans store openings around container arrivals, so the platform has 
 | Choice | Chosen for Nordic Home | Rejected | Why |
 |---|---|---|---|
 | Processing pattern | Lambda with a light speed layer (ADR 001) | Kappa, batch only | Two data shapes. A 1-hour target needs no stream processor. Kappa needs Kafka and a streaming job running all month. The batch path kept the 86 schema v2 events that the stream dropped (`docs/lambda-vs-kappa.md`) |
-| Event broker | Pub/Sub (ADR 002) | Kafka on GKE | Kafka was more robust (it survived a broker loss with no producer errors) and replays further back, but its node and cluster fee cost about $115 to $190 a month, against a $45 budget. Pub/Sub costs cents at this volume, and ordering keys give per-shipment order |
+| Event broker | Pub/Sub (ADR 002) | Kafka on GKE | Kafka was more robust (it survived a broker loss with no producer errors) and replays further back, but its node and cluster fee cost about $115 to $190 a month, against a $90 budget. Pub/Sub costs cents at this volume, and ordering keys give per-shipment order |
 | Live path | Pub/Sub → BigQuery subscription | Dataflow streaming | Dataflow kept the live table about 4 seconds behind, but one worker costs about $120 a month. Seconds of freshness aren't needed for a 1-hour target |
 | Batch path | BigQuery scheduled query | Spark on Dataproc, Databricks (ADR 003) | All three gave the same 18 carrier-day rows. Spark needs a cluster (about 4 minutes to create). Databricks is a second platform. BigQuery runs the same SQL with nothing to manage |
 | Compute size | `e2-standard-4`, 1 node, scaled to 0 between sessions | Larger nodes, Autopilot | Enough for 3 Kafka brokers. The trial's 8-CPU quota meant the GKE node, the Dataproc cluster and a Dataflow job couldn't all run at once |
-| Operations | CI on GitHub Actions, alert at 45 min, $45 budget | Manual checks | Terraform formatting errors were caught in a pull request before merging, and an untested session 7 file was caught on the first run |
+| Operations | CI on GitHub Actions, alert at 45 min, budget alert at $45 | Manual checks | Terraform formatting errors were caught in a pull request before merging, and an untested session 7 file was caught on the first run |
 
 ## 3. What I tried, what failed, what I changed
 
@@ -39,11 +39,11 @@ Nordic Home plans store openings around container arrivals, so the platform has 
 
 **Reliability (target 75% on time on every lane): the platform measures it, and the carriers don't meet it.** In October, 3 of 4 lanes missed 75%: KRPUS → USLGB 45.7%, NLRTM → USHOU 63.2%, DEHAM → USNYC 63.3%. Only SGSIN → BEANR met it (100%). HRZ alone would meet the target on NLRTM → USHOU (77.3%). NWL delivered 0 of 9 shipments on time on KRPUS → USLGB, but all 5 on time on DEHAM → USNYC (`docs/metrics.md`). A simple model that knows the carrier predicted delays with 0.676 accuracy, against 0.569 for always guessing "on time". The lane alone did worse than guessing. So the platform's answer for Nordic Home is to route lanes to the carriers that meet 75% (`docs/week-3.md`).
 
-**Budget (target $45 per month): the workshop platform misses it, and my design meets it.** Real spend from 16 November to 9 December was **€21.33** without credits (Kubernetes Engine €17.07, Compute Engine €2.18, networking €1.77, Dataflow €0.21), with everything off between sessions. The budget alert already forecasts that December will pass €45. Running 24/7, the workshop platform would cost about **$250 to $320 per month**, mostly the GKE node for Kafka and the Dataflow worker (`docs/cost-estimate.md`). The design in section 1 drops both. Pub/Sub, its BigQuery and Cloud Storage subscriptions and hourly scheduled queries come to **under $10 per month**. Nordic Home gives up seconds-level freshness (they need 1 hour) and Kafka's 30-day replay (the Cloud Storage archive replaces it).
+**Budget (target $90 per month, $45 until 11 December): the workshop platform misses it, and my design meets it.** Real spend from 16 November to 9 December was **€21.33** without credits (Kubernetes Engine €17.07, Compute Engine €2.18, networking €1.77, Dataflow €0.21), with everything off between sessions. The budget alert, set at $45 in session 10, already forecasts that December will pass it. Running 24/7, the workshop platform would cost about **$250 to $320 per month**, mostly the GKE node for Kafka and the Dataflow worker (`docs/cost-estimate.md`). The design in section 1 drops both. Pub/Sub, its BigQuery and Cloud Storage subscriptions and hourly scheduled queries come to **under $10 per month**. Nordic Home gives up seconds-level freshness (they need 1 hour) and Kafka's 30-day replay (the Cloud Storage archive replaces it).
 
 ## 5. The redesign
 
-The evolution brief turns my platform into a product for **25 shippers**, with about four times today's events. Nordic Home's budget of $45 is now the average allowed per shipper, and it adds two requirements: a predicted arrival date every morning for each open container, and a quarterly carrier scorecard that never changes once sent. Every requirement, its priority and the trade-offs are in `docs/redesign/impact.md`; the new diagram is in `docs/architecture/v2.md`.
+The evolution brief turns my platform into a product for **25 shippers**, with about four times today's events. Nordic Home's launch budget is $90, and the brief allows half of it, $45, as the average per shipper ($1,125 a month for 25), and it adds two requirements: a predicted arrival date every morning for each open container, and a quarterly carrier scorecard that never changes once sent. Every requirement, its priority and the trade-offs are in `docs/redesign/impact.md`; the new diagram is in `docs/architecture/v2.md`.
 
 **What I kept:** Pub/Sub, BigQuery, the Cloud Storage raw archive and `reliability.sql` with the schema v2 fix. **What I removed:** Kafka, GKE, Dataflow and Dataproc. They are always-on or zonal: my own bill showed €17.07 of €21.33 was the GKE cluster fee while it had 0 nodes, and Kafka ran in one zone, which can't meet 99.5% availability.
 
@@ -54,4 +54,4 @@ The evolution brief turns my platform into a product for **25 shippers**, with a
 - **Staying up (ADR 007):** regional managed services survive a zone; a dual-region archive loses at most about 20 minutes of data in a region loss, with about 4 hours to rebuild. I rejected a hot standby because it would double the cost.
 - **A bigger team (ADR 008):** dev, staging and prod projects, Terraform state in Cloud Storage, and plan and apply only through CI.
 
-**Cost:** about **$93 a month for all 25, or $3.70 per shipper**, against $45 (`docs/cost-estimate.md`). The 26th shipper adds about $1.70. **Migration** (`docs/redesign/migration-plan.md`): six phases, with old and new running side by side and counts compared per shipper and day. The riskiest step is replacing Kafka; it runs as a one-week dual write, so I can roll back by simply stopping the Pub/Sub publish.
+**Cost:** about **$93 a month for all 25, or $3.70 per shipper**, against $45 (`docs/cost-estimate.md`), at list prices checked on 11 December without the free trial or free tiers. The 26th shipper adds about $1.70. **Migration** (`docs/redesign/migration-plan.md`): six phases, with old and new running side by side and counts compared per shipper and day. The riskiest step is replacing Kafka; it runs as a one-week dual write, so I can roll back by simply stopping the Pub/Sub publish.

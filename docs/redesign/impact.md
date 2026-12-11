@@ -1,6 +1,6 @@
 # Impact of the evolution brief
 
-Launch customer: **SHP02 Nordic Home** (freshness 1 hour, 75% on time on every lane, budget $45 per shipper per month)
+Launch customer: **SHP02 Nordic Home** (freshness 1 hour, 75% on time on every lane, launch budget $90 per month, so $45 per shipper on average at 25 shippers)
 
 I start from my intended design in `docs/architecture/nordic-home.md` (Pub/Sub → BigQuery, raw archive in Cloud Storage, scheduled SQL), not from the workshop platform with Kafka, Dataflow and Dataproc. The always-on parts were already too expensive for one shipper (`docs/cost-estimate.md`), and GKE in one zone can't meet requirement 3.
 

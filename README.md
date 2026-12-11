@@ -6,7 +6,7 @@ My fork of the course repo. My launch customer is **SHP02 Nordic Home**, a furni
 |---|---|---|
 | Freshness | 1 hour | Live table about 4 seconds behind (`docs/dataflow.md`). The alert fires at 45 minutes (see the end of this README) |
 | Reliability | 75% on time on every lane | 3 of 4 lanes miss it, driven by carriers HRZ, KST, NWL and ORS (`docs/metrics.md`). Per carrier and day in `docs/lambda-vs-kappa.md` |
-| Budget | $45 per month | Spent €21.33 so far. About $250 to $320 a month if the workshop platform ran 24/7, so I designed a lighter one (`docs/cost-estimate.md`) |
+| Budget | $90 per month (raised from $45 on 11 Dec) | Spent €21.33 so far. About $250 to $320 a month if the workshop platform ran 24/7, so I designed a lighter one (`docs/cost-estimate.md`) |
 
 ## Version 1: what I built in the workshops (sessions 1 to 10)
 
@@ -119,4 +119,4 @@ Course: [sham100768/cloud-computing-srh](https://github.com/sham100768/cloud-com
 
 ## How we hear the platform has stopped being fresh
 
-A Cloud Monitoring alert (Terraform in `sessions/10-production-readiness-and-project-lab/starter`) emails us when the oldest unread event in `air-events-dataflow` is older than **45 minutes**, below the 1-hour freshness target of Nordic Home. It was tested on 9 Dec 2026 with a 3-minute threshold: the email arrived about 9 minutes after the test event. The budget alert for $45 per month also fired on 9 Dec with a forecast warning. Nordic Home ships ocean only, so a second alert on Dataflow `system_lag` is the next step.
+A Cloud Monitoring alert (Terraform in `sessions/10-production-readiness-and-project-lab/starter`) emails us when the oldest unread event in `air-events-dataflow` is older than **45 minutes**, below the 1-hour freshness target of Nordic Home. It was tested on 9 Dec 2026 with a 3-minute threshold: the email arrived about 9 minutes after the test event. The budget alert, set at $45 per month in session 10 (Nordic Home's budget then; it is $90 since 11 Dec), also fired on 9 Dec with a forecast warning. Nordic Home ships ocean only, so a second alert on Dataflow `system_lag` is the next step.

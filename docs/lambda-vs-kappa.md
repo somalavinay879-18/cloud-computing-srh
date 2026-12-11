@@ -22,9 +22,9 @@ So the query is not the cause. The difference comes from how each path parses th
 
 ## My choice for SHP02 Nordic Home: Lambda
 
-Nordic Home needs reliability data that is at most 1 hour old, at 75% on time on every lane, on a budget of $45 per month. This stays consistent with ADR 001 and my session 7 note in `dataflow.md`.
+Nordic Home needs reliability data that is at most 1 hour old, at 75% on time on every lane, on a budget of $90 per month (raised from $45 on 11 December). This stays consistent with ADR 001 and my session 7 note in `dataflow.md`.
 
-- **Budget:** Kappa needs Kafka (the GKE node) and a streaming job running all the time, just so the log can be replayed. That standing cost alone would use up most of the $45 per month. Lambda only needs the raw archive in Cloud Storage, which is cheap, plus a short batch job when we run it.
+- **Budget:** Kappa needs Kafka (the GKE node) and a streaming job running all the time, just so the log can be replayed. That standing cost alone (about $115 to $190 a month for Kafka's node and cluster fee) is more than the whole $90 per month. Lambda only needs the raw archive in Cloud Storage, which is cheap, plus a short batch job when we run it.
 - **Freshness:** a 1-hour target doesn't need a streaming rebuild. A batch job on the archive every 30-60 minutes meets it. Today it took about 6 minutes from nothing, against about 20 for the replay.
 - **Correctness:** the batch path kept the 86 schema v2 events that the stream dropped. With one small fix (`COALESCE(carrier, carrier_code)`, `COALESCE(event_time, occurred_at)`) they get their carrier and date back, and Nordic Home's numbers are complete. Session 9's silver table does exactly this.
 - **Rebuilding history:** if the logic changes, we rerun the batch job over the archive. No log retention is needed.

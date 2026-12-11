@@ -1,6 +1,6 @@
 # Architecture: SHP02 Nordic Home
 
-Targets: freshness **1 hour** · reliability **75% on time on every lane** · budget **$45 per month**.
+Targets: freshness **1 hour** · reliability **75% on time on every lane** · budget **$90 per month**.
 Ocean only, 4 lanes. Adapted from the reference platform in `architecture/`.
 
 ```mermaid

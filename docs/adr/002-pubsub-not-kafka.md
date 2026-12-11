@@ -6,7 +6,7 @@ Accepted
 Date: 2026-12-09
 
 ## Context
-Launch customer: **SHP02 Nordic Home**. Ocean only, 4 lanes, a few thousand shipment events a day. Targets: freshness **1 hour**, reliability **75% on time on every lane**, budget **$45 per month**.
+Launch customer: **SHP02 Nordic Home**. Ocean only, 4 lanes, a few thousand shipment events a day. Targets: freshness **1 hour**, reliability **75% on time on every lane**, budget **$90 per month** (raised from $45 on 11 December 2026).
 
 In the workshops I ran both brokers:
 - **Kafka on GKE** (session 5) for ocean events: 3 brokers (Strimzi), replication factor 3, `min.insync.replicas=2`, retention 30 days, on one `e2-standard-4` node.

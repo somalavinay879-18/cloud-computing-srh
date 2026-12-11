@@ -1,6 +1,6 @@
 # Cost estimate
 
-Launch customer: SHP02 Nordic Home (budget $45 per month)
+Launch customer: SHP02 Nordic Home (budget $90 per month, raised from $45 on 11 December 2026)
 
 ## What you've spent so far
 
@@ -20,7 +20,7 @@ From **Billing → Reports**: project `thematic-fort-515117-a6`, 16 November to 
 | Cloud Monitoring | €0.09 | Metrics for the dashboard and the alert |
 | **Total** | **€21.33** | All paid by the free-trial credit. The December forecast is about €50 if the cluster stays as it is |
 
-The budget already sent its forecast warning: at this rate the project is on track to pass $45 in December, even though almost nothing runs between sessions. The cluster's management fee alone uses most of it.
+The budget alert (set at $45 in session 10, before the budget rose to $90) already sent its forecast warning: at this rate the project is on track to pass $45 in December, even though almost nothing runs between sessions. The cluster's management fee alone uses most of it.
 
 ## What it would cost for a month in production
 
@@ -39,17 +39,17 @@ Running every hour of a 30-day month (730 hours), as the workshops built it. Pri
 
 ## Against the budget
 
-- **Over by about $205 per month**, roughly 5 to 6 times Nordic Home's $45 budget.
+- **Over by about $160 to $230 per month**, roughly 3 to 3.5 times Nordic Home's $90 budget.
 - **The most expensive parts are the always-on compute:** the GKE node that runs Kafka and the Dataflow streaming worker, each above $100 per month. Together they deliver freshness in seconds, but Nordic Home only needs **1 hour**.
 - **What I'd change first:** drop the always-on parts, as in my Lambda choice (`docs/lambda-vs-kappa.md`).
   - Ocean events go straight to **Pub/Sub** instead of Kafka on GKE. A **BigQuery subscription** writes them to the live table, and a **Cloud Storage subscription** keeps the raw archive. Both cost cents at this volume.
   - The reliability table is rebuilt by an **hourly BigQuery scheduled query** over the archive, using the same `reliability.sql` with the schema v2 fix.
-  - Estimated total: **under $10 per month**, well inside $45.
+  - Estimated total: **under $10 per month**, well inside $90.
 - **What Nordic Home would lose:** freshness drops from seconds to up to an hour, which still meets their target. Kafka's long replay goes away, but the Cloud Storage archive can still rebuild any table. Windowed real-time aggregates in Dataflow go away, and Nordic Home doesn't need them.
 
 ## Cost at 25 shippers (evolution brief)
 
-The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times today's events: roughly 100,000 events a day, 3 GB a month. Approximate list prices for europe-west3 without credits; to be checked in the pricing calculator tomorrow.
+The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times today's events: roughly 100,000 events a day, 3 GB a month. List prices for europe-west3, checked on 11 December 2026 **without the free trial credit and without any free tier** (see the price check below), so the real bill would be lower.
 
 | Part | Shared or per shipper | Per month, all 25 | Per shipper |
 |---|---|---|---|
@@ -67,7 +67,20 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 | Networking (API egress) | Per shipper | about $5 | $0.20 |
 | **Total** | | **about $93** | **about $3.70** |
 
-- **Against the budget:** Nordic Home's $45 is now the average per shipper. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
+### Price check (11 December 2026, no free trial, no free tier)
+
+| Part | List price used | How I got the monthly figure | Result |
+|---|---|---|---|
+| BigQuery queries | $6.25 per TiB scanned (on-demand, europe-west3) | About 4 TiB a month: hourly gold rebuild (720 runs) plus dashboards and API reads | about $25, unchanged |
+| Cloud Run, 1 instance always warm | europe-west3 is Tier 2: idle min instance about $0.0000035 per vCPU-second and per GiB-second | 1 vCPU and 0.5 GiB for 2.6 million seconds a month | about $14 |
+| API Gateway | $3 per million calls | About 0.75 million calls a month across 25 shippers | about $2.25 |
+| API line in total | | Cloud Run + API Gateway + a little active time | about $17, inside the $20 I estimated |
+| Raw archive, dual-region | Standard storage billed in both regions, plus turbo replication and write operations | About 18 GB after six months, written every 5 minutes per shipper | inside the $5 I estimated |
+| BigQuery ML | Training and prediction billed as BigQuery processing | Training data is a few MB, retrained weekly | inside the $5 I estimated |
+
+**Result:** the total stays at **about $93 a month, about $3.70 per shipper**. Nothing above relies on the free trial or the free tiers (1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage), which would make the real bill lower. The figures that are still estimates are the volumes (TiB scanned, API calls), not the prices.
+
+- **Against the budget:** the brief allows half of Nordic Home's $90 launch budget as the average per shipper, so $45. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
 - **Why so far below the workshop platform:** the workshop version cost $250 to $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.
 - **The 26th shipper adds** only its per-shipper parts: about **$1.70 a month** (events, storage, its queries and API traffic), plus under an hour to onboard. The shared parts don't change.
 - **Risk:** BigQuery queries are the biggest and least certain line. A shipper's dashboard refreshing every minute could multiply it. I'd cap it with a per-shipper quota and by labelling every job with `shipper`, so the bill shows who uses what.
