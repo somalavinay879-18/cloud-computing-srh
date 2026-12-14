@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#475569"/></marker></defs>
+<rect width="1600" height="960" fill="#ffffff"/>
+<text x="30" y="46" font-size="28" font-weight="700" fill="#0f172a" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Nordic Home freight platform v1: what I built in the workshops</text>
+<text x="30" y="76" font-size="15.5" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Lambda architecture · Google Cloud europe-west3 · project thematic-fort-515117-a6 · sessions 1 to 10 · one shipper: Nordic Home (ocean, 4 lanes)</text>
+<rect x="250" y="108" width="1090" height="732" rx="18" fill="#fbfcfe" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="272" y="136" font-size="14.5" font-weight="700" fill="#334155" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Google Cloud, europe-west3</text>
+<text x="272" y="168" font-size="13.5" font-weight="700" fill="#2563eb" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">SPEED LAYER · live events for the ops view</text>
+<rect x="30" y="190" width="190" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="125.0" y="221.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Event generator</text>
+<text x="125.0" y="243.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">test ocean events</text>
+<text x="125.0" y="262.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">(GKE pod)</text>
+<rect x="30" y="330" width="190" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="125.0" y="361.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Carrier webhook</text>
+<text x="125.0" y="383.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">air events</text>
+<text x="125.0" y="402.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">over HTTPS</text>
+<rect x="275" y="190" width="190" height="90" rx="12" fill="#fff7f7" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="8 5"/>
+<text x="370.0" y="221.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Kafka on GKE</text>
+<text x="370.0" y="243.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">ocean-events, Strimzi,</text>
+<text x="370.0" y="262.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">1 node, europe-west3-a</text>
+<rect x="275" y="330" width="190" height="90" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="370.0" y="361.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">App Engine + Pub/Sub</text>
+<text x="370.0" y="383.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">webhook into</text>
+<text x="370.0" y="402.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">air-events topic</text>
+<rect x="510" y="190" width="200" height="230" rx="12" fill="#fff7f7" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="8 5"/>
+<text x="610.0" y="271.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Dataflow</text>
+<text x="610.0" y="293.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">streaming worker:</text>
+<text x="610.0" y="312.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">parse, deduplicate,</text>
+<text x="610.0" y="331.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">window by lane</text>
+<text x="610.0" y="350.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">always on</text>
+<rect x="755" y="260" width="190" height="90" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="850.0" y="301.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">BigQuery live</text>
+<text x="850.0" y="323.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">live_events table</text>
+<rect x="1380" y="260" width="195" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1477.5" y="301.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Ops view</text>
+<text x="1477.5" y="323.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">containers at risk</text>
+<polyline points="220,235 273,235" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="247" cy="212" r="12" fill="#0f172a"/>
+<text x="247" y="217" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">1</text>
+<polyline points="220,375 273,375" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="465,235 508,235" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="487" cy="212" r="12" fill="#0f172a"/>
+<text x="487" y="217" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">2</text>
+<polyline points="465,375 508,375" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="710,305 753,305" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="732" cy="282" r="12" fill="#0f172a"/>
+<text x="732" y="287" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">3</text>
+<polyline points="945,305 1378,305" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<circle cx="1160" cy="282" r="12" fill="#0f172a"/>
+<text x="1160" y="287" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">4</text>
+<rect x="735.05" y="362" width="229.89999999999998" height="24" rx="12" fill="#0f766e"/>
+<text x="850" y="378.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">about 4 s behind · target 1 h</text>
+<text x="480" y="482" font-size="13.5" font-weight="700" fill="#2563eb" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">BATCH LAYER · daily files and the reliability table for executives</text>
+<rect x="30" y="500" width="190" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="125.0" y="531.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Daily files</text>
+<text x="125.0" y="553.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">schedules, bookings,</text>
+<text x="125.0" y="572.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">rates (session 2)</text>
+<rect x="275" y="500" width="190" height="90" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="370.0" y="531.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Cloud Storage</text>
+<text x="370.0" y="553.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">raw archive, every</text>
+<text x="370.0" y="572.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">event, single region</text>
+<rect x="510" y="500" width="200" height="90" rx="12" fill="#fff7f7" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="8 5"/>
+<text x="610.0" y="531.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Dataproc Spark</text>
+<text x="610.0" y="553.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">batch rebuild,</text>
+<text x="610.0" y="572.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">4 min to start</text>
+<rect x="755" y="500" width="190" height="90" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="850.0" y="531.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">BigQuery curated</text>
+<text x="850.0" y="553.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">carrier_reliability_batch,</text>
+<text x="850.0" y="572.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">delay per lane</text>
+<rect x="900" y="615" width="300" height="80" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1050.0" y="641.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Databricks (session 9)</text>
+<text x="1050.0" y="663.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Free Edition, outside Google Cloud:</text>
+<text x="1050.0" y="682.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">schema v2 → v1, all 727 shipments right</text>
+<polyline points="370,590 370,655 898,655" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<text x="390" y="648" font-size="13" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">copy of the archive</text>
+<rect x="1380" y="500" width="195" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="1477.5" y="541.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Exec view</text>
+<text x="1477.5" y="563.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">carrier reliability</text>
+<polyline points="220,545 273,545" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="465,545 508,545" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="710,545 753,545" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="945,545 1378,545" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<polyline points="610,420 610,445 440,445 440,498" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#a)"/>
+<text x="452" y="437" font-size="13" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">raw copy of every event</text>
+<rect x="1073.45" y="557" width="173.1" height="24" rx="12" fill="#0f766e"/>
+<text x="1160" y="573.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">3 of 4 lanes miss 75%</text>
+<rect x="275" y="720" width="520" height="90" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="1.8"/>
+<text x="535.0" y="751.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Monitoring + budget (session 10)</text>
+<text x="535.0" y="773.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">freshness alert at 45 min · budget alert at $45, fired 9 Dec</text>
+<text x="535.0" y="792.0" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">CI checks Terraform and tests on every push</text>
+<rect x="820" y="720" width="495" height="90" rx="12" fill="#fff7f7" stroke="#b91c1c" stroke-width="1.6"/>
+<text x="1067" y="750" font-size="16" font-weight="700" fill="#b91c1c" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Why v1 can't go to production</text>
+<text x="1067" y="773" font-size="13.5" font-weight="400" fill="#7f1d1d" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">24/7: about $320 a month, 3.5× the $90 budget</text>
+<text x="1067" y="792" font-size="13.5" font-weight="400" fill="#7f1d1d" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">one zone: Kafka on a single node · one shipper, IAM by hand</text>
+<rect x="30" y="720" width="190" height="90" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="125" y="753" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">€21.33 spent</text>
+<text x="125" y="775" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">€17.07 of it: GKE</text>
+<text x="125" y="794" font-size="13.5" font-weight="400" fill="#475569" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">cluster fee at 0 nodes</text>
+<text x="30" y="905" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Key</text>
+<rect x="90" y="888" width="34" height="22" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="2.4"/>
+<text x="134" y="904" font-size="14" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">kept in v2 (some used differently)</text>
+<rect x="425.6" y="888" width="34" height="22" rx="5" fill="#fff7f7" stroke="#b91c1c" stroke-width="2.4" stroke-dasharray="6 4"/>
+<text x="469.6" y="904" font-size="14" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">removed in v2</text>
+<rect x="605.8" y="888" width="34" height="22" rx="5" fill="#ffffff" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="6 4"/>
+<text x="649.8" y="904" font-size="14" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">outside the platform</text>
+<circle cx="849.8" cy="899" r="12" fill="#0f172a"/>
+<text x="849.8" y="904" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">1</text>
+<text x="869.8" y="904" font-size="14" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">one ocean event, start to finish</text>
+<rect x="1117.8" y="888" width="78" height="24" rx="12" fill="#0f766e"/>
+<text x="1156.8" y="904.5" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">measured</text>
+<text x="1205.8" y="904" font-size="14" font-weight="400" fill="#475569" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">result against the target</text>
+</svg>
