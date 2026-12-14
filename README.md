@@ -2,7 +2,7 @@
 
 Vinay Somala · Cloud Computing and Data Architectures (k_ADSA_025), SRH Hamburg, winter 2026 · fork of [sham100768/cloud-computing-srh](https://github.com/sham100768/cloud-computing-srh)
 
-**In short:** in the workshops I built the course's Lambda platform (**v1**) for one customer, Nordic Home. It worked, but running it 24/7 would cost about 3 times their budget, and Kafka ran in a single zone. For the evolution brief I propose **v2**: the same data flow for 25 shippers on managed services only (Pub/Sub, BigQuery, Cloud Storage, Cloud Run), for about **$3.70 per shipper a month** against $45.
+**In short:** in the workshops I built the course's Lambda platform (**v1**) for one customer, Nordic Home. It worked, but running it 24/7 would cost about 3 times their budget, and Kafka ran in a single zone. For the evolution brief I propose **v2**: the same data flow for 25 shippers on managed services only (Pub/Sub, BigQuery, Cloud Storage, Cloud Run), for about **$79 a month for all 25 shippers ($3.16 each)**: under Nordic Home's $90 even as a total, and far under the $45 per shipper the brief allows.
 
 ## 1. The customer and the targets
 
@@ -45,6 +45,29 @@ Follow the numbers: **(1)** a carrier event with its `shipper_id` goes into **Pu
 | Running it | [Deploy and switch off](docs/runbooks/deploy-and-switch-off.md) · [Freshness alert runbook](docs/runbooks/freshness-alert.md) | |
 | Prompts I used | [project/prompts](project/prompts/README.md) | |
 
+### Hand-in checklist (from `project/marking.md`)
+
+| Shyam asks for | Where it is |
+|---|---|
+| README, code and Terraform | This page, `sessions/*/starter`, CI green on every push |
+| Report, max 4 pages, sections 1 to 5 | [docs/report.md](docs/report.md) |
+| Updated architecture diagram | [docs/architecture/v2.md](docs/architecture/v2.md) |
+| An ADR for each major change | ADRs 004 to 010 above |
+| Cost estimate: per shipper at 25, and the 26th shipper | [cost-estimate.md](docs/cost-estimate.md): $79 in total, $3.16 each; the 26th adds about $1.70 |
+| Migration plan without losing data | [migration-plan.md](docs/redesign/migration-plan.md) |
+| Prompts folder | [project/prompts](project/prompts/README.md) |
+
+### The six board questions, answered
+
+| Question | Short answer | Details |
+|---|---|---|
+| 1. Follow one event | Pub/Sub → BigQuery bronze → silver → gold → the shipper's views → ops view | Section 2 above |
+| 2. One choice and what I rejected | Pub/Sub, not Kafka: Kafka's node and cluster fee alone cost more than $90 | [ADR 002](docs/adr/002-pubsub-not-kafka.md) |
+| 3. Ten times the volume | Not throughput but the BigQuery bill; rebuild only the last 3 days with a MERGE | [what-if.md](docs/what-if.md) |
+| 4. 30% over budget | Cap the runaway query first; never the hourly gold rebuild | [what-if.md](docs/what-if.md) |
+| 5. What answers the new requirement | Views per shipper, predictions, scorecard, benchmark, dev/staging/prod | [impact.md](docs/redesign/impact.md) |
+| 6. Migration and its cost | Six weeks side by side, about $230 extra once; riskiest step is replacing Kafka and Dataflow | [migration-plan.md](docs/redesign/migration-plan.md) |
+
 [docs/architecture/nordic-home.md](docs/architecture/nordic-home.md) is a step between the two: the lighter design I'd have run for Nordic Home alone, before the brief asked for 25 shippers.
 
 ## 4. What I learned from v1, and what v2 does about it
@@ -53,7 +76,7 @@ Built in my own project `thematic-fort-515117-a6` (europe-west3), sessions 1 to 
 
 | What I saw in v1 | What v2 does about it |
 |---|---|
-| €17.07 of my €21.33 was the GKE cluster fee while it had 0 nodes; 24/7 the platform would cost about $320 a month | No clusters at all: about **$3.70 per shipper** a month ([cost-estimate.md](docs/cost-estimate.md)) |
+| €17.07 of my €21.33 was the GKE cluster fee while it had 0 nodes; 24/7 the platform would cost about $320 a month | No clusters at all: about **$79 a month for all 25** ([cost-estimate.md](docs/cost-estimate.md)). I deleted the GKE cluster on 14 Dec |
 | Kafka ran on one node in europe-west3-a | Only regional or global services, and a dual-region archive ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
 | The stream dropped **86 schema v2 events**; only my Databricks silver step got all 727 shipments right | One silver step in BigQuery maps v2 to v1 for every shipper |
 | 3 of 4 lanes miss 75%; NWL delivered 0 of 9 on KRPUS → USLGB | Predicted arrival per container, with a **trust flag** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md)) |
