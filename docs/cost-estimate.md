@@ -102,6 +102,18 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 
 **Result:** the total stays at **about $93 a month, about $3.70 per shipper**. Nothing above relies on a free trial, credits or free tiers (for example 1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage, 50 GiB of logs): I counted all of them as used up. The figures that are still estimates are the volumes (TiB scanned, API calls, log GiB), not the prices.
 
+### Under $90 even as a total
+
+The brief judges the redesign per shipper: half of Nordic Home's $90, so $45 on average. If the whole 25-shipper platform also has to stay under $90 a month, one setting does it:
+
+| | Per month, all 25 | Per shipper |
+|---|---|---|
+| v2 as above | about $93 | about $3.70 |
+| API on Cloud Run with **minimum 0 instances** instead of 1 always warm (ADR 009) | −$14 | −$0.56 |
+| **v2, API scaling to zero** | **about $79** | **about $3.16** |
+
+What shippers lose: the first API call after a quiet spell waits a few seconds while an instance starts. The API is for shippers pulling data into their own systems, not for the ops view, so this doesn't touch Nordic Home's 1-hour freshness or the 99.5% ops view target. **I'd launch with this setting**, so v2 is under $90 on either reading, and add a warm instance only when a shipper's contract asks for fast first calls. The MERGE rebuild in `docs/what-if.md` would take it to about $65 to $70 with nothing lost.
+
 ### Strict case: a paid dashboard tool as well
 
 Looker Studio's standard edition has no charge at all, so it is $0 above. If the company prefers to pay for everything it runs and buys **Looker Studio Pro** (content owned by the company, Google Cloud support), it costs **$9 per user per project per month**, billed for every licence, used or not.
@@ -112,7 +124,7 @@ Looker Studio's standard edition has no charge at all, so it is $0 above. If the
 | Looker Studio Pro, 2 ops users per shipper (50 licences) | $450 | $18 |
 | **Total, strict case** | **about $543** | **about $21.70** |
 
-Even in this case the platform stays **below the $45 average per shipper** (half of Nordic Home's $90), with about $580 a month of headroom across 25 shippers. A 26th shipper then adds about $1.70 + $18 = **about $19.70**.
+This case is judged per shipper only: with 50 paid licences no design for 25 shippers fits $90 in total, so for that reading the no-cost edition stays. Even in this case the platform stays **below the $45 average per shipper** (half of Nordic Home's $90), with about $580 a month of headroom across 25 shippers. A 26th shipper then adds about $1.70 + $18 = **about $19.70**.
 
 - **Against the budget:** the brief allows half of Nordic Home's $90 launch budget as the average per shipper, so $45. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
 - **Why so far below the workshop platform:** the workshop version would cost about $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.

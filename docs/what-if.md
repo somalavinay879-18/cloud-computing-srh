@@ -29,7 +29,7 @@ Queries go from about $25 to about $250 a month with full rescans, so the platfo
 |---|---|---|---|
 | 1 | **Cap the runaway query:** a custom BigQuery quota on bytes scanned per day per project, and point the dashboard at gold instead of bronze | Most of the overspend | Nothing. The same numbers, read from a smaller table |
 | 2 | **Switch dev and staging off when idle**, and run them on 1 day of sample data | up to $15 | Nothing. Changes take a little longer to test |
-| 3 | **Cloud Run API: minimum instances 0** instead of 1 always warm | about $14 | The first API call after a quiet spell waits a few seconds |
+| 3 | **Cloud Run API: minimum instances 0** instead of 1 always warm (already my launch setting since 14 December, ADR 009; it applies if a warm instance was added) | about $14 | The first API call after a quiet spell waits a few seconds |
 | 4 | **Gold copy in the 2nd region weekly** instead of daily | about $1.50 | After a region loss, the first few hours show data up to a week old until the rebuild from the archive finishes (about 4 hours) |
 | **Never** | **The hourly gold rebuild** | | It is what keeps Nordic Home inside its 1-hour freshness target. If it must go, I ask Nordic Home first |
 
