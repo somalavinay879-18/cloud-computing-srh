@@ -74,7 +74,7 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 | Pub/Sub (2 topics, BigQuery + Cloud Storage subscriptions) | Per shipper (grows with events) | about $2 | $0.08 |
 | Raw archive, dual-region with turbo replication | Per shipper | about $5 (grows about 3 GB a month) | $0.20 |
 | BigQuery storage (bronze, silver, gold, predictions, scorecards) | Per shipper | about $3 | $0.12 |
-| BigQuery queries (hourly gold rebuild, dashboards, API reads) | Per shipper | about $25 | $1.00 |
+| BigQuery queries (hourly gold rebuild, dashboards; the API reads from a cache, ADR 009) | Per shipper | about $25 | $1.00 |
 | BigQuery ML (weekly training, daily predictions) | Shared | about $5 | $0.20 |
 | Benchmark (daily) | Shared | about $1 | $0.04 |
 | Gold copy in a 2nd region | Per shipper | about $2 | $0.08 |
@@ -89,7 +89,7 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 
 | Part | List price used | How I got the monthly figure | Result |
 |---|---|---|---|
-| BigQuery queries | $6.25 per TiB scanned (on-demand, europe-west3) | About 4 TiB a month: hourly gold rebuild (720 runs) plus dashboards and API reads | about $25, unchanged |
+| BigQuery queries | $6.25 per TiB scanned (on-demand, europe-west3) | About 4 TiB a month: hourly gold rebuild (720 runs) plus dashboards. The API is not a query per call: BigQuery bills at least 10 MB per table read, so 0.75 million direct calls would add about 7 TiB (about $45). The API reloads each shipper's small cache every 15 minutes instead: at most about 72,000 reloads a month for all 25, about $4 | about $25, plus at most $4 for the API cache |
 | Cloud Run, 1 instance always warm | europe-west3 is Tier 2: idle min instance about $0.0000035 per vCPU-second and per GiB-second | 1 vCPU and 0.5 GiB for 2.6 million seconds a month | about $14 |
 | API Gateway | $3 per million calls | About 0.75 million calls a month across 25 shippers | about $2.25 |
 | API line in total | | Cloud Run + API Gateway + a little active time | about $17, inside the $20 I estimated |
