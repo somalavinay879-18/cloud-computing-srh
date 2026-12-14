@@ -28,13 +28,13 @@ All costs are list prices with no free trial, credits or free tier ([cost-estima
 
 ### v1: what I built in the workshops
 
-![Version 1 architecture](architecture/v1.png)
+![Version 1 architecture](architecture/v1-built.png)
 
 A **Lambda architecture**. The **speed layer** (top row) streams shipment events into BigQuery so ops sees containers at risk. The **batch layer** (bottom row) keeps every event in a raw archive and rebuilds the carrier reliability table from it. Red dashed boxes are what v2 removes, and why is in the box at the bottom left.
 
 ### v2: what I propose for 25 shippers
 
-![Version 2 architecture](docs/architecture/v2.png)
+![Version 2 architecture](docs/architecture/v2-proposed.png)
 
 Follow the numbers, one event from start to finish:
 
@@ -101,7 +101,7 @@ The biggest and least certain line is BigQuery queries. If the volume grows ten 
 
 | Topic | Platform v1 (built) | Redesign v2 (proposed) |
 |---|---|---|
-| Diagram | [architecture/v1.png](architecture/v1.png) | [docs/architecture/v2.md](docs/architecture/v2.md) |
+| Diagram | [architecture/v1-built.png](architecture/v1-built.png) | [docs/architecture/v2.md](docs/architecture/v2.md) |
 | Decisions (ADRs) | [001 Lambda](docs/adr/001-processing-pattern.md) · [002 Pub/Sub, not Kafka](docs/adr/002-pubsub-not-kafka.md) · [003 BigQuery, not Databricks](docs/adr/003-bigquery-not-databricks.md) | [004 25 shippers, isolation, deletion](docs/adr/004-multi-tenancy-and-deletion.md) · [005 predictions](docs/adr/005-predicted-arrival-bigquery-ml.md) · [006 scorecard](docs/adr/006-immutable-quarterly-scorecard.md) · [007 zones and regions](docs/adr/007-staying-up-zone-and-region.md) · [008 environments, CI/CD](docs/adr/008-environments-and-ci-cd.md) · [009 shipper API](docs/adr/009-shipper-api.md) · [010 benchmark](docs/adr/010-market-benchmark.md) |
 | Requirements and trade-offs | [Lambda vs Kappa](docs/lambda-vs-kappa.md) · [week 3 notes](docs/week-3.md) | [Impact of the brief](docs/redesign/impact.md) |
 | Cost | [cost-estimate.md](docs/cost-estimate.md), first half | [cost-estimate.md](docs/cost-estimate.md), "Cost at 25 shippers" |
