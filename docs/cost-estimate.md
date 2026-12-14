@@ -3,7 +3,7 @@
 Launch customer: SHP02 Nordic Home (budget $90 per month, raised from $45 on 11 December 2026)
 
 
-**Assumption for every estimate in this file:** the company has used up all free trials, free credits and free tiers, so every service is paid at list price from the first byte. Real spend below is shown with all credits unticked for the same reason.
+**Assumption for every estimate in this file:** the company has used up all free trials, free credits and free tiers, so every service that runs is paid at list price from the first byte, and every design has to stay below the budget on that basis. Real spend below is shown with all credits unticked for the same reason. Where a product has no charge at all (not a free tier, simply no price), I say so and also show the paid option.
 
 ## What you've spent so far
 
@@ -47,7 +47,7 @@ Running every hour of a 30-day month (730 hours), as the workshops built it. Pri
 - **What I'd change first:** drop the always-on parts, as in my Lambda choice (`docs/lambda-vs-kappa.md`).
   - Ocean events go straight to **Pub/Sub** instead of Kafka on GKE. A **BigQuery subscription** writes them to the live table, and a **Cloud Storage subscription** keeps the raw archive. Both cost cents at this volume.
   - The reliability table is rebuilt by an **hourly BigQuery scheduled query** over the archive, using the same `reliability.sql` with the schema v2 fix.
-  - Estimated total: **under $10 per month** at list price with no free tier (a few GB stored, hourly queries scanning a few MB each, a few thousand Pub/Sub messages a day), well inside $90.
+  - Estimated total: **under $10 per month** at list price with no free tier (a few GB stored, hourly queries scanning a few MB each, a few thousand Pub/Sub messages a day, plus the freshness alert: $0.10 for its condition and well under $1 for the time series it reads), well inside $90.
 - **What Nordic Home would lose:** freshness drops from seconds to up to an hour, which still meets their target. Kafka's long replay goes away, but the Cloud Storage archive can still rebuild any table. Windowed real-time aggregates in Dataflow go away, and Nordic Home doesn't need them.
 
 ## After the budget change (11 December 2026)
@@ -65,7 +65,7 @@ The course raised Nordic Home's launch budget from **$45 to $90 a month**, and s
 
 ## Cost at 25 shippers (evolution brief)
 
-The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times today's events: roughly 100,000 events a day, 3 GB a month. List prices for europe-west3, checked on 11 December 2026 **without the free trial credit and without any free tier** (see the price check below), so the real bill would be lower.
+The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times today's events: roughly 100,000 events a day, 3 GB a month. List prices for europe-west3, checked on 11 December 2026 **without the free trial credit and without any free tier** (see the price check below). Every line is paid; nothing is assumed free.
 
 | Part | Shared or per shipper | Per month, all 25 | Per shipper |
 |---|---|---|---|
@@ -77,7 +77,7 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 | Benchmark (daily) | Shared | about $1 | $0.04 |
 | Gold copy in a 2nd region | Per shipper | about $2 | $0.08 |
 | API Gateway + Cloud Run (1 instance always warm) | Shared | about $20 | $0.80 |
-| Ops view (Looker Studio) | Shared | $0 | $0 |
+| Ops view (Looker Studio, no-cost edition; paid option below) | Shared | $0 | $0 |
 | Monitoring, logging, alerts | Shared | about $10 | $0.40 |
 | Dev and staging projects (small data, switched off when idle) | Shared | about $15 | $0.60 |
 | Networking (API egress) | Per shipper | about $5 | $0.20 |
@@ -93,8 +93,24 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 | API line in total | | Cloud Run + API Gateway + a little active time | about $17, inside the $20 I estimated |
 | Raw archive, dual-region | Standard storage billed in both regions, plus turbo replication and write operations | About 18 GB after six months, written every 5 minutes per shipper | inside the $5 I estimated |
 | BigQuery ML | Training and prediction billed as BigQuery processing | Training data is a few MB, retrained weekly | inside the $5 I estimated |
+| Alerting policies | $0.10 per condition per month, plus $0.35 per million time series returned (charged since May 2026) | About 10 conditions in each of dev, staging and prod: 30 conditions, each returning about 1 time series a minute | about $3.50 |
+| Cloud Logging | About $0.50 per GiB ingested, no free allotment assumed | About 5 GiB a month across the three environments | about $2.50 |
+| Monitoring line in total | | Alerting + logging + dashboards | about $6, inside the $10 I estimated |
+| Terraform state, container images | Cloud Storage and Artifact Registry storage | Under 1 GB each | a few cents, inside the dev and staging line |
 
-**Result:** the total stays at **about $93 a month, about $3.70 per shipper**. Nothing above relies on the free trial or the free tiers (1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage), which would make the real bill lower. The figures that are still estimates are the volumes (TiB scanned, API calls), not the prices.
+**Result:** the total stays at **about $93 a month, about $3.70 per shipper**. Nothing above relies on a free trial, credits or free tiers (for example 1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage, 50 GiB of logs): I counted all of them as used up. The figures that are still estimates are the volumes (TiB scanned, API calls, log GiB), not the prices.
+
+### Strict case: a paid dashboard tool as well
+
+Looker Studio's standard edition has no charge at all, so it is $0 above. If the company prefers to pay for everything it runs and buys **Looker Studio Pro** (content owned by the company, Google Cloud support), it costs **$9 per user per project per month**, billed for every licence, used or not.
+
+| | Per month, all 25 | Per shipper |
+|---|---|---|
+| v2 as above | about $93 | about $3.70 |
+| Looker Studio Pro, 2 ops users per shipper (50 licences) | $450 | $18 |
+| **Total, strict case** | **about $543** | **about $21.70** |
+
+Even in this case the platform stays **below the $45 average per shipper** (half of Nordic Home's $90), with about $580 a month of headroom across 25 shippers. A 26th shipper then adds about $1.70 + $18 = **about $19.70**.
 
 - **Against the budget:** the brief allows half of Nordic Home's $90 launch budget as the average per shipper, so $45. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
 - **Why so far below the workshop platform:** the workshop version would cost about $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.
