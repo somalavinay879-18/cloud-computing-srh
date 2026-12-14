@@ -63,7 +63,7 @@ The details are in the [report](docs/report.md). The riskiest step of the move i
 
 ## 5. Run v1 yourself
 
-Step by step, with every command: [docs/runbooks/deploy-and-switch-off.md](docs/runbooks/deploy-and-switch-off.md). Always switch off Dataflow, Dataproc and the GKE nodes after use: they bill by the hour. CI (`.github/workflows/ci.yml`) checks Terraform and the Python tests on every push and pull request.
+Step by step, with every command: [docs/runbooks/deploy-and-switch-off.md](docs/runbooks/deploy-and-switch-off.md). Always switch off Dataflow, Dataproc and the GKE nodes after use: they bill by the hour. The GKE cluster was deleted on 14 December 2026 to stop its hourly fee; step 3 of the runbook recreates it. CI (`.github/workflows/ci.yml`) checks Terraform and the Python tests on every push and pull request.
 
 ## 6. How we hear the platform has stopped being fresh
 

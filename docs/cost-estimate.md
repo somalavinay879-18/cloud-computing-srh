@@ -25,6 +25,8 @@ From **Billing → Reports**: project `thematic-fort-515117-a6`, 16 November to 
 
 The budget alert (set at $45 in session 10, before the budget rose to $90) already sent its forecast warning: at this rate the project is on track to pass $45 in December, even though almost nothing runs between sessions. The cluster's management fee alone uses most of it.
 
+**Update, 14 December 2026:** I deleted the GKE cluster (`terraform destroy` in `sessions/04-docker-and-kubernetes-on-gke/starter`, 12 resources), so the cluster fee has stopped. Dataflow, Dataproc and VMs were already at zero. BigQuery, the Cloud Storage archive, Pub/Sub, the alert and the budget are kept; they cost cents a month. `terraform apply` in the same folder rebuilds the cluster in about 10 to 15 minutes.
+
 ## What it would cost for a month in production
 
 Running every hour of a 30-day month (730 hours), as the workshops built it. Prices are approximate list prices for europe-west3 (Frankfurt), without credits; check them in the [pricing calculator](https://cloud.google.com/products/calculator).
