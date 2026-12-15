@@ -3,6 +3,8 @@
 Targets: freshness **1 hour** · reliability **75% on time on every lane** · budget **$90 per month**.
 Ocean only, 4 lanes. Adapted from the reference platform in `architecture/`.
 
+**Built:** the live path is in Terraform in [`platform/`](../../platform): Pub/Sub topic, BigQuery subscription with a dead-letter topic, archive subscription into the raw bucket, a clean view (duplicates removed, partner-feed fields mapped), a freshness view, two freshness alerts on the ocean path and the $90 budget.
+
 ```mermaid
 flowchart LR
   subgraph live["LIVE (must meet the 1-hour freshness target)"]

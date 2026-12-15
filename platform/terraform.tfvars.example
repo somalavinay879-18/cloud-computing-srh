@@ -1,0 +1,6 @@
+project_id      = "your-project-id"
+raw_bucket      = "your-project-id-raw"
+alert_email     = "you@example.com"
+billing_account = "01A2B3-C4D5E6-F7G8H9"
+# alert_after_minutes = 45
+# monthly_budget      = 90

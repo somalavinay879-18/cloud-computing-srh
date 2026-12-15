@@ -68,7 +68,7 @@ List prices for europe-west3, with every free trial, credit and free tier counte
 | | Per month | Against the budget |
 |---|---|---|
 | v1 as built, if run 24/7 | about $320 | 3.5 times Nordic Home's $90: Kafka's node (about $115) and the Dataflow worker (about $120) each cost more than the whole budget |
-| My lighter design for Nordic Home alone ([nordic-home.md](docs/architecture/nordic-home.md)) | under $10 | well inside $90 |
+| My lighter design for Nordic Home alone ([nordic-home.md](docs/architecture/nordic-home.md), built in [`platform/`](platform)) | under $10 | well inside $90 |
 | **v2 for 25 shippers** | **about $79**, $3.16 per shipper | under $90 in total, and far under $45 per shipper |
 | One more shipper (the 26th) | about +$1.70 | onboarding in under an hour |
 
@@ -108,15 +108,32 @@ The biggest and least certain line is BigQuery queries. If the volume grows ten 
 | What-if (10× volume, 30% over budget) | [what-if.md](docs/what-if.md) | [what-if.md](docs/what-if.md) |
 | Getting there without losing data | | [Migration plan](docs/redesign/migration-plan.md) |
 | Report | [report.md](docs/report.md), sections 1 to 4 | [report.md](docs/report.md), section 5 |
-| Running it | [Deploy and switch off](docs/runbooks/deploy-and-switch-off.md) · [Freshness alert runbook](docs/runbooks/freshness-alert.md) | |
+| Running it | [Deploy and switch off](docs/runbooks/deploy-and-switch-off.md) · [Freshness alert runbook](docs/runbooks/freshness-alert.md) · [My design in Terraform](platform) | |
+| Risks | | [Riskiest step and other risks](docs/redesign/migration-plan.md) |
 | Prompts I used | [project/prompts](project/prompts/README.md) | |
 
 [docs/architecture/nordic-home.md](docs/architecture/nordic-home.md) is a step between the two: the lighter design I'd have run for Nordic Home alone, before the brief asked for 25 shippers.
 
-## 8. Run v1 yourself
+## 8. My design for Nordic Home, built
+
+The lighter design ([nordic-home.md](docs/architecture/nordic-home.md)) is in Terraform in [`platform/`](platform): ocean events go from Pub/Sub straight into BigQuery through a BigQuery subscription, with no Kafka, Dataflow or Dataproc, so nothing bills by the hour.
+
+| Part | What it does |
+|---|---|
+| Topic `ocean-events`, 7 days of retention | Carrier feeds publish here; events can be replayed for a week |
+| Subscription `ocean-events-to-bigquery` | Writes every event into `ocean_events_raw` within seconds; events BigQuery rejects go to a dead-letter topic |
+| Subscription `ocean-events-to-archive` | Keeps every event in the raw bucket, so any table can be rebuilt |
+| View `ocean_events_clean` | One row per `event_id`, and the partner feed's `carrier_code` and `occurred_at` mapped to ours |
+| View `ocean_freshness` | Minutes since the newest ocean event arrived |
+| Two alerts at 45 minutes | "Ocean events are waiting" and "No ocean events arriving" ([runbook](docs/runbooks/freshness-alert.md)) |
+| Budget | $90, emails at 50% and 90% and when the forecast passes 100% |
+
+Deploy it after sessions 1 and 2 (raw bucket, dataset `freight`): in `platform/`, copy `terraform.tfvars.example` to `terraform.tfvars`, fill it in, then `terraform init && terraform apply`. Don't also apply session 10's starter: you would get two budgets.
+
+## 9. Run v1 yourself
 
 Step by step, with every command: [docs/runbooks/deploy-and-switch-off.md](docs/runbooks/deploy-and-switch-off.md). Always switch off Dataflow, Dataproc and the GKE nodes after use: they bill by the hour. The GKE cluster was deleted on 14 December 2026 to stop its hourly fee; step 3 of the runbook recreates it. CI (`.github/workflows/ci.yml`) checks Terraform and the Python tests on every push and pull request.
 
-## 9. How we hear the platform has stopped being fresh
+## 10. How we hear the platform has stopped being fresh
 
-A Cloud Monitoring alert (Terraform in `sessions/10-production-readiness-and-project-lab/starter`) emails us when the oldest unread event in `air-events-dataflow` is older than **45 minutes**, below Nordic Home's 1-hour freshness target. Tested on 9 Dec 2026 with a 3-minute threshold: the email arrived about 9 minutes after the test event. What to do when it fires: [docs/runbooks/freshness-alert.md](docs/runbooks/freshness-alert.md). The budget alert was set at $45 a month in session 10 (Nordic Home's budget then; $90 since 11 Dec) and fired on 9 Dec with a forecast warning. Nordic Home ships by sea only, so a second alert on Dataflow `system_lag` is the next step.
+A Cloud Monitoring alert (Terraform in `sessions/10-production-readiness-and-project-lab/starter`) emails us when the oldest unread event in `air-events-dataflow` is older than **45 minutes**, below Nordic Home's 1-hour freshness target. Tested on 9 Dec 2026 with a 3-minute threshold: the email arrived about 9 minutes after the test event. What to do when it fires: [docs/runbooks/freshness-alert.md](docs/runbooks/freshness-alert.md). The budget alert was set at $45 a month in session 10 (Nordic Home's budget then; $90 since 11 Dec) and fired on 9 Dec with a forecast warning. Nordic Home ships by sea only, so my design in `platform/` watches the **ocean** path instead, with two alerts at 45 minutes: one when ocean events wait in the BigQuery subscription, and one when no ocean events arrive at all, which a backlog alert can't see (section 8).

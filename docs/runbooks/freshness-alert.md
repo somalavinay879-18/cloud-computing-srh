@@ -12,5 +12,16 @@
 - **Pipeline running but behind:** check its `system_lag` in Monitoring; if it keeps growing, add a worker.
 - **Nothing obvious after 30 minutes:** tell Nordic Home's ops team that the live view may be up to 1 hour old, and escalate.
 
+## Ocean path (my Nordic Home design, `platform/`)
+
+Two alerts, both at 45 minutes:
+- **"Ocean events are waiting":** events reach Pub/Sub, but the BigQuery subscription isn't writing them.
+  1. `gcloud pubsub subscriptions describe ocean-events-to-bigquery` shows its state. A state other than `ACTIVE` names the problem, often a missing permission on the table.
+  2. Check the dead-letter topic: `gcloud pubsub subscriptions pull ocean-events-dead-letter-debug --limit 5`. Events there were rejected by BigQuery, usually a schema change.
+  3. Fix the permission or the schema with `terraform apply` in `platform/`. Events wait in Pub/Sub for 7 days, so none are lost.
+- **"No ocean events arriving":** nothing reaches Pub/Sub, so there is no backlog for the first alert to see.
+  1. Is the carrier feed (or the generator, in a test) still publishing? Ask the carrier's integration contact.
+  2. Tell Nordic Home's ops team that the live view stops at the time of the newest event: `bq query --use_legacy_sql=false 'SELECT * FROM freight.ocean_freshness'`.
+
 ## After
 Write one line in the incident log: when it fired, the cause, and how long the data was stale.
