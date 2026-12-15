@@ -34,7 +34,7 @@ All costs are list prices with no free trial, credits or free tier ([cost-estima
 
 ![Version 1 architecture](architecture/v1-built.png)
 
-A **Lambda architecture**. The **speed layer** (top row) streams shipment events into BigQuery so ops sees containers at risk. The **batch layer** (bottom row) keeps every event in a raw archive and rebuilds the carrier reliability table from it. Red dashed boxes are what v2 removes, and why is in the box at the bottom left.
+A **Lambda architecture**. The **speed layer** (top row) streams shipment events into BigQuery so ops sees containers at risk. The **batch layer** (bottom row) keeps every event in a raw archive and rebuilds the carrier reliability table from it. Red dashed boxes are what v2 removes, and the red box says why. The line under the frame shows what each part would cost if it ran 24/7: about $320 a month, against Nordic Home's $90.
 
 ### v2: what I propose for 25 shippers
 
@@ -42,14 +42,14 @@ A **Lambda architecture**. The **speed layer** (top row) streams shipment events
 
 Follow the numbers, one event from start to finish:
 
-1. A carrier event arrives with its `shipper_id` and goes into **Pub/Sub**: no Kafka, no cluster to run.
+1. A carrier event arrives with its `shipper_id` and goes into **Pub/Sub**: no Kafka, no cluster to run. An event BigQuery refuses goes to a **dead-letter topic**, so none is lost silently.
 2. A BigQuery subscription writes it to **bronze** within minutes. A Cloud Storage subscription also keeps it in the **raw archive**, one folder per shipper.
 3. Scheduled SQL builds **silver**: schema v2 mapped to v1, duplicates removed.
 4. Every hour, **gold** gets the on-time rate per carrier, lane and day.
 5. Each shipper reads only **its own dataset of views**.
-6. Nordic Home's **ops view** reads those views. Larger shippers pull the same data through the **API**.
+6. Nordic Home's **ops view** reads those views. Larger shippers will pull the same data through the **API**, which comes later (dashed).
 
-The new jobs (predicted arrival, quarterly scorecard, market benchmark) write only into the shippers' views. The green labels are the target each part must meet. A larger version, the same diagram as Mermaid text and what changed: [docs/architecture/v2.md](docs/architecture/v2.md).
+The new jobs (predicted arrival, quarterly scorecard, market benchmark) write only into the shippers' views. The green labels are the target each part must meet. The line under the frame breaks the $79 down by part, against a budget of **$45 per shipper, $1,125 for all 25**. A larger version, the same diagram as Mermaid text and what changed: [docs/architecture/v2.md](docs/architecture/v2.md).
 
 ## 3. What I learned from v1, and what v2 does about it
 
@@ -73,7 +73,7 @@ List prices for europe-west3, with every free trial, credit and free tier counte
 |---|---|---|
 | v1 as built, if run 24/7 | about $320 | 3.5 times Nordic Home's $90: Kafka's node (about $115) and the Dataflow worker (about $120) each cost more than the whole budget |
 | My lighter design for Nordic Home alone ([nordic-home.md](docs/architecture/nordic-home.md), built in [`platform/`](platform)) | under $10 | well inside $90 |
-| **v2 for 25 shippers** | **about $79**, $3.16 per shipper | under $90 in total, and far under $45 per shipper |
+| **v2 for 25 shippers** | **about $79**, $3.16 per shipper | about 7% of the $1,125 budget for 25 ($45 per shipper); even under $90 in total |
 | One more shipper (the 26th) | about +$1.70 | onboarding in under an hour |
 
 The biggest and least certain line is BigQuery queries. If the volume grows ten times, an incremental rebuild of the last 3 days keeps it small ([what-if.md](docs/what-if.md)).
