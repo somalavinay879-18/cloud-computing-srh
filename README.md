@@ -2,6 +2,10 @@
 
 Vinay Somala · Cloud Computing and Data Architectures (k_ADSA_025) · SRH University Hamburg · winter 2026
 
+[![CI](https://github.com/somalavinay879-18/cloud-computing-srh/actions/workflows/ci.yml/badge.svg)](https://github.com/somalavinay879-18/cloud-computing-srh/actions/workflows/ci.yml)
+
+**Contents:** [1 Customer](#1-the-customer-and-the-targets) · [2 Architecture](#2-the-architecture) · [3 Lessons](#3-what-i-learned-from-v1-and-what-v2-does-about-it) · [4 Cost](#4-what-it-costs) · [5 Hand-in](#5-the-hand-in-file-by-file) · [6 Board questions](#6-the-six-board-questions-answered) · [7 Find everything](#7-where-to-find-everything) · [8 My design, built](#8-my-design-for-nordic-home-built) · [9 Run v1](#9-run-v1-yourself) · [10 Freshness alerts](#10-how-we-hear-the-platform-has-stopped-being-fresh)
+
 Nordic Home is a furniture chain that plans new store openings around container arrivals: a late ship means an empty showroom on opening day. In the workshops I built and measured a Lambda platform for it (**v1**). For the evolution brief I propose **v2**: the same data flow for 25 shippers, on managed services only, with no clusters.
 
 | | v1: built and measured | v2: proposed for 25 shippers |
@@ -78,9 +82,9 @@ The biggest and least certain line is BigQuery queries. If the volume grows ten 
 
 | The hand-in asks for | Where it is |
 |---|---|
-| README, code and Terraform | This page, `sessions/*/starter`, CI green on every push |
+| README, code and Terraform | This page; workshop code in `sessions/*/starter`; my own design in [`platform/`](platform); CI green on every push |
 | Report, max 4 pages, sections 1 to 5 | [docs/report.md](docs/report.md) |
-| Updated architecture diagram | [docs/architecture/v2.md](docs/architecture/v2.md) |
+| Updated architecture diagram | [docs/architecture/v2.md](docs/architecture/v2.md), with v1 in [architecture/v1-built.png](architecture/v1-built.png) for comparison |
 | An ADR for each major change | ADRs 004 to 010 below |
 | Cost estimate: per shipper at 25, and one more shipper | [cost-estimate.md](docs/cost-estimate.md) |
 | Migration plan without losing data | [migration-plan.md](docs/redesign/migration-plan.md) |
@@ -136,4 +140,13 @@ Step by step, with every command: [docs/runbooks/deploy-and-switch-off.md](docs/
 
 ## 10. How we hear the platform has stopped being fresh
 
-A Cloud Monitoring alert (Terraform in `sessions/10-production-readiness-and-project-lab/starter`) emails us when the oldest unread event in `air-events-dataflow` is older than **45 minutes**, below Nordic Home's 1-hour freshness target. Tested on 9 Dec 2026 with a 3-minute threshold: the email arrived about 9 minutes after the test event. What to do when it fires: [docs/runbooks/freshness-alert.md](docs/runbooks/freshness-alert.md). The budget alert was set at $45 a month in session 10 (Nordic Home's budget then; $90 since 11 Dec) and fired on 9 Dec with a forecast warning. Nordic Home ships by sea only, so my design in `platform/` watches the **ocean** path instead, with two alerts at 45 minutes: one when ocean events wait in the BigQuery subscription, and one when no ocean events arrive at all, which a backlog alert can't see (section 8).
+Nordic Home needs data at most **1 hour** old, so every freshness alert fires at **45 minutes**, leaving 15 minutes to act. What to do when one fires: [docs/runbooks/freshness-alert.md](docs/runbooks/freshness-alert.md).
+
+| Alert | Watches | Where | Status |
+|---|---|---|---|
+| Events are waiting | Oldest unread event in `air-events-dataflow` | `sessions/10-production-readiness-and-project-lab/starter` | **Tested 9 Dec 2026** with a 3-minute threshold: the email arrived about 9 minutes after the test event |
+| Ocean events are waiting | Oldest unread event in `ocean-events-to-bigquery` | [`platform/`](platform) | Terraform validated; deploy to test |
+| No ocean events arriving | No messages published to `ocean-events` at all, which a backlog alert can't see | [`platform/`](platform) | Terraform validated; deploy to test |
+| Budget | Spend against $90, emails at 50%, 90% and forecast 100% | session 10 and [`platform/`](platform) | **Fired 9 Dec** with a forecast warning (set at $45 then; $90 since 11 Dec) |
+
+Nordic Home ships by sea only, so the ocean alerts in `platform/` are the ones that matter for this customer; the air alert from session 10 proved the alerting works end to end.
