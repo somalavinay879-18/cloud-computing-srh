@@ -26,7 +26,7 @@ All costs are list prices with no free trial, credits or free tier ([cost-estima
 | Freshness | Data at most **1 hour** old | About **4 seconds** behind ([dataflow.md](docs/dataflow.md)) | Raw events in BigQuery within minutes, reliability tables rebuilt **hourly** |
 | Reliability | **75% on time** on every lane | **3 of 4 lanes miss it**, driven by carriers HRZ, KST, NWL and ORS ([metrics.md](docs/metrics.md)). The platform measures the carriers; it can't make them faster | A **predicted arrival** for every open container each morning, with a trust flag, and a **quarterly carrier scorecard** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md), [ADR 006](docs/adr/006-immutable-quarterly-scorecard.md)) |
 | Budget | **$90 a month** (was $45 until 11 Dec). At 25 shippers: **$45 per shipper** on average | €21.33 spent in the workshops; about **$320 a month** if run 24/7 | About **$79 a month for all 25**, under $90 even as a total ([cost-estimate.md](docs/cost-estimate.md)) |
-| Staying up | New in the brief: **99.5%** available | Kafka on one node in one zone | Survives a zone; after a region loss at most about 20 minutes of data lost, rebuilt in about 4 hours ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
+| Staying up | New in the brief: **99.5%** available | Kafka on one node in one zone | Survives a zone; after a region loss at most about 20 minutes of data lost, rebuilt in about 4 hours. A hot standby region fits the budget (about $160 in total) and is kept as an option ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
 
 ## 2. The architecture
 
