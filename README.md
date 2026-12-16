@@ -4,7 +4,7 @@ Vinay Somala · Cloud Computing and Data Architectures (k_ADSA_025) · SRH Unive
 
 [![CI](https://github.com/somalavinay879-18/cloud-computing-srh/actions/workflows/ci.yml/badge.svg)](https://github.com/somalavinay879-18/cloud-computing-srh/actions/workflows/ci.yml)
 
-**Contents:** [1 Customer](#1-the-customer-and-the-targets) · [2 Architecture](#2-the-architecture) · [3 Lessons](#3-what-i-learned-from-v1-and-what-v2-does-about-it) · [4 Cost](#4-what-it-costs) · [5 Hand-in](#5-the-hand-in-file-by-file) · [6 Board questions](#6-the-six-board-questions-answered) · [7 Find everything](#7-where-to-find-everything) · [8 My design, built](#8-my-design-for-nordic-home-built) · [9 Run v1](#9-run-v1-yourself) · [10 Freshness alerts](#10-how-we-hear-the-platform-has-stopped-being-fresh)
+**Contents:** [1 Customer](#1-the-customer-and-the-targets) · [2 Architecture](#2-the-architecture) · [3 Lessons](#3-what-i-learned-from-v1-and-what-v2-does-about-it) · [4 Cost](#4-what-it-costs) · [5 Hand-in](#5-the-hand-in-against-the-marking) · [6 Board questions](#6-the-six-board-questions-answered) · [7 Find everything](#7-where-to-find-everything) · [8 My design, built](#8-my-design-for-nordic-home-built) · [9 Run v1](#9-run-v1-yourself) · [10 Freshness alerts](#10-how-we-hear-the-platform-has-stopped-being-fresh)
 
 Nordic Home is a furniture chain that plans new store openings around container arrivals: a late ship means an empty showroom on opening day. In the workshops I built and measured a Lambda platform for it (**v1**). For the evolution brief I propose **v2**: the same data flow for 25 shippers, on managed services only, with no clusters.
 
@@ -78,17 +78,19 @@ List prices for europe-west3, with every free trial, credit and free tier counte
 
 The biggest and least certain line is BigQuery queries. If the volume grows ten times, an incremental rebuild of the last 3 days keeps it small ([what-if.md](docs/what-if.md)).
 
-## 5. The hand-in, file by file
+## 5. The hand-in, against the marking
 
-| The hand-in asks for | Where it is |
-|---|---|
-| README, code and Terraform | This page; workshop code in `sessions/*/starter`; my own design in [`platform/`](platform); CI green on every push |
-| Report, max 4 pages, sections 1 to 5 | [docs/report.md](docs/report.md) |
-| Updated architecture diagram | [docs/architecture/v2.md](docs/architecture/v2.md), with v1 in [architecture/v1-built.png](architecture/v1-built.png) for comparison |
-| An ADR for each major change | ADRs 004 to 010 below |
-| Cost estimate: per shipper at 25, and one more shipper | [cost-estimate.md](docs/cost-estimate.md) |
-| Migration plan without losing data | [migration-plan.md](docs/redesign/migration-plan.md) |
-| Prompts folder | [project/prompts](project/prompts/README.md) |
+Mapped to the criteria in [`project/marking.md`](project/marking.md) (updated 16 December 2026).
+
+| Criterion (weight) | What I hand in | Where it is |
+|---|---|---|
+| It works and meets the targets (10%) | Runs from Terraform; every target measured: freshness about 4 s, reliability 1 of 4 lanes at 75% (the carriers), budget €21.33 spent and about $320 if run 24/7; each miss explained with a fix | Terraform in `sessions/*/starter` and my design in [`platform/`](platform), CI green on every push; the targets table in [report section 4](docs/report.md#4-meeting-the-targets-freshness-reliability-budget) |
+| Report sections 1 to 4 (30%) | v1 diagram, my 3 biggest choices with what I rejected, 3 real problems (saw, cause, changed), a targets table | [docs/report.md](docs/report.md) |
+| Diagram and ADRs (5%) | v2 diagram showing what changed and the cost of each part; an ADR for each change, tied to the brief | [v2 diagram](docs/architecture/v2.md), ADRs 004 to 010 below |
+| Cost and migration plan (5%) | $79 a month for 25 ($3.16 per shipper, against $45 and $1,125 in total), +$1.70 for one more; six weeks side by side, no data lost | [cost-estimate.md](docs/cost-estimate.md), [migration-plan.md](docs/redesign/migration-plan.md) |
+| Report section 5 (5%) | The redesign, the riskiest step and its rollback, and what I changed after the board | [report section 5](docs/report.md#5-the-redesign) |
+| The board (35%) | 10-minute talk on 16 December, then questions | The six board questions, answered below |
+| Prompts folder | The key prompts I used, and what I changed in each answer | [project/prompts](project/prompts/README.md) |
 
 ## 6. The six board questions, answered
 
