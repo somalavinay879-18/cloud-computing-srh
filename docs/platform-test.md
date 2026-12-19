@@ -12,7 +12,7 @@ After the board I deployed my own design, not only the workshop platform, and me
 
 | Check | Result | Target |
 |---|---|---|
-| Freshness (newest event against the current time) | **15 of 15 checks under 1 second behind** (best, median and worst all 0 s at 1-second resolution) | under 1 hour: **met** |
+| Freshness (newest event against the current time) | **15 of 15 checks under 1 second behind** (best, median and worst all 0 s at 1-second resolution; with 15 checks the worst is above p95). `ocean_events_clean` is a view, so it is just as fresh as the raw table | under 1 hour: **met** |
 | Rows in BigQuery | 760 | |
 | Distinct events | 726, so 34 duplicates (4.5%; the generator sent 5%) | |
 | Rows in the clean view | **726**, one per event, after the fix below | duplicates removed: **met** |
