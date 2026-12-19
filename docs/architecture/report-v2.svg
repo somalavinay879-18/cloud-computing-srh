@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+<defs><marker id="a" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#475569"/></marker><marker id="r" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8 z" fill="#b91c1c"/></marker></defs>
+<rect width="1000" height="560" fill="#ffffff"/>
+<text x="10" y="22" font-size="14" font-weight="700" fill="#2563eb" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">LIVE AND HOURLY PATH · managed services only, no clusters</text>
+<rect x="10" y="34" width="160" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="90.0" y="70.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Carrier feeds</text>
+<text x="90.0" y="91.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">events + shipper_id</text>
+<rect x="205" y="34" width="160" height="80" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2.6"/>
+<text x="285.0" y="70.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Pub/Sub</text>
+<text x="285.0" y="91.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">+ dead-letter topic</text>
+<rect x="400" y="34" width="190" height="80" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2.6"/>
+<text x="495.0" y="61.0" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">BigQuery</text>
+<text x="495.0" y="82.0" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">bronze → silver → gold,</text>
+<text x="495.0" y="101.0" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">rebuilt hourly</text>
+<rect x="620" y="34" width="170" height="80" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6"/>
+<text x="705.0" y="70.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Views per shipper</text>
+<text x="705.0" y="91.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">own dataset each</text>
+<rect x="830" y="34" width="160" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="910.0" y="70.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Nordic Home ops</text>
+<text x="910.0" y="91.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">its own data only</text>
+<polyline points="170,74 203,74" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)"/>
+<polyline points="365,74 398,74" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)"/>
+<polyline points="590,74 618,74" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)"/>
+<polyline points="790,74 828,74" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="371.4" y="122" width="247.20000000000002" height="26" rx="13" fill="#0f766e"/>
+<text x="495" y="140" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">fresh &lt; 1 h · measured &lt; 1 s</text>
+<rect x="10" y="168" width="160" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="90.0" y="204.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Daily files</text>
+<text x="90.0" y="225.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">schedules, rates</text>
+<rect x="205" y="168" width="355" height="80" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2.6"/>
+<text x="382.5" y="204.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Raw archive, dual-region</text>
+<text x="382.5" y="225.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">folder per shipper · tables rebuildable</text>
+<polyline points="170,208 203,208" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)"/>
+<polyline points="285,116 285,166" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="620" y="168" width="170" height="80" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6" stroke-dasharray="7 5"/>
+<text x="705.0" y="204.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Shipper API</text>
+<text x="705.0" y="225.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">later · key + quota</text>
+<rect x="830" y="168" width="160" height="80" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="910.0" y="204.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Shippers' systems</text>
+<text x="910.0" y="225.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">pull by API</text>
+<polyline points="705,116 705,166" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<polyline points="790,208 828,208" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#a)" stroke-dasharray="6 5"/>
+<text x="10" y="290" font-size="14" font-weight="700" fill="#ea580c" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">NEW JOBS · read the gold tables</text>
+<rect x="10" y="302" width="314" height="70" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6"/>
+<text x="167.0" y="333.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Predicted arrival</text>
+<text x="167.0" y="354.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">BigQuery ML at 06:00, accuracy shown</text>
+<rect x="343" y="302" width="314" height="70" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6"/>
+<text x="500.0" y="333.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Quarterly scorecard</text>
+<text x="500.0" y="354.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">frozen at a cutoff, file kept</text>
+<rect x="676" y="302" width="314" height="70" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6"/>
+<text x="833.0" y="333.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Market benchmark</text>
+<text x="833.0" y="354.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">only lanes with 5+ shippers</text>
+<text x="10" y="402" font-size="14" font-weight="700" fill="#2563eb" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">RUNNING IT</text>
+<rect x="10" y="414" width="314" height="70" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6"/>
+<text x="167.0" y="445.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Warm standby, 2nd region</text>
+<text x="167.0" y="466.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">switch over in minutes</text>
+<rect x="343" y="414" width="314" height="70" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2.6"/>
+<text x="500.0" y="445.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Monitoring + budget</text>
+<text x="500.0" y="466.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">alert at 45 min</text>
+<rect x="676" y="414" width="314" height="70" rx="10" fill="#ffffff" stroke="#ea580c" stroke-width="2.6"/>
+<text x="833.0" y="445.5" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Terraform + CI</text>
+<text x="833.0" y="466.5" font-size="14.5" font-weight="400" fill="#334155" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">dev, staging and prod</text>
+<rect x="10" y="494" width="980" height="0.1" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2.6"/>
+<text x="500.0" y="500.05" font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif"></text>
+<text x="500" y="515" font-size="15" font-weight="700" fill="#b91c1c" text-anchor="middle" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">Removed from v1: Kafka, GKE, Dataflow, Dataproc  ·  about $173 a month for 25 shippers ($6.90 each, budget $45)</text>
+<rect x="10" y="535" width="26" height="17" rx="4" fill="#ffffff" stroke="#64748b" stroke-width="2.2"/>
+<text x="44" y="548" font-size="14" font-weight="400" fill="#334155" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">kept</text>
+<rect x="101.6" y="535" width="26" height="17" rx="4" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="135.6" y="548" font-size="14" font-weight="400" fill="#334155" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">kept, used differently</text>
+<rect x="326.4" y="535" width="26" height="17" rx="4" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<text x="360.4" y="548" font-size="14" font-weight="400" fill="#334155" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">new</text>
+<rect x="410.59999999999997" y="535" width="26" height="17" rx="4" fill="#ffffff" stroke="#94a3b8" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="444.59999999999997" y="548" font-size="14" font-weight="400" fill="#334155" text-anchor="start" font-family="Helvetica, Arial, 'DejaVu Sans', sans-serif">outside</text>
+</svg>

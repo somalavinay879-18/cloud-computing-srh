@@ -14,9 +14,9 @@ Nordic Home plans store openings around container arrivals, so the platform has 
 
 In the workshops I built the full course platform (project `thematic-fort-515117-a6`). Ocean events went from a generator on GKE into Kafka, air events from an App Engine webhook into Pub/Sub. A Dataflow streaming job read both, removed broken messages and duplicates, archived every raw message in Cloud Storage and wrote `live_events` in BigQuery. Spark on Dataproc rebuilt the reliability table from the archive; I also rebuilt it by replaying Kafka and in Databricks. Nordic Home sees the results in an **ops view** of containers at risk and an **exec view** of on-time rates per lane, both reading BigQuery. Everything is in Terraform and checked by CI on every push.
 
-![v1: what I built in the workshops](../architecture/v1-built.png)
+![v1: what I built in the workshops](architecture/report-v1.png)
 
-*Figure 1. v1 as built. Red dashed parts are removed in my design; the line under the frame is each part's cost if run 24/7.*
+*Figure 1. v1 as I built it. Red dashed parts are removed in my design. Full-size version with costs per part: [`architecture/v1-built.png`](../architecture/v1-built.png).*
 
 For Nordic Home alone I would run a lighter design (`docs/architecture/nordic-home.md`): Pub/Sub, a BigQuery subscription into the live table, a Cloud Storage subscription for the archive, and an hourly scheduled query with `reliability.sql`. Nothing runs all month. Building the full version first was still useful: it gave me measured cost, freshness and failures for every part I now leave out.
 
@@ -56,9 +56,9 @@ The reliability miss is the platform doing its job: showing which carriers are l
 
 The evolution brief turns the platform into a product for 25 shippers with about four times today's events, at $45 per shipper ($1,125 a month). It adds a daily predicted arrival for each open container and a quarterly carrier scorecard that never changes once sent (`docs/redesign/impact.md`).
 
-![v2: proposed for 25 shippers](architecture/v2-proposed.png)
+![v2: proposed for 25 shippers](architecture/report-v2.png)
 
-*Figure 2. v2 for 25 shippers. Orange is new, the dashed API comes later, and the line under the frame breaks down the $173.*
+*Figure 2. v2 for 25 shippers. Orange is new, blue is kept but used differently, dashed comes later. Full-size version with the cost per part: [`v2-proposed.png`](architecture/v2-proposed.png).*
 
 I kept Pub/Sub, BigQuery, the raw archive and `reliability.sql`. I removed Kafka, GKE, Dataflow and Dataproc, because they are always on or tied to one zone, which cannot reach 99.5% availability. Each change has an ADR:
 
