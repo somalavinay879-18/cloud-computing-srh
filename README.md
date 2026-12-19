@@ -11,7 +11,7 @@ Nordic Home is a furniture chain that plans new store openings around container 
 | | v1: built and measured | v2: proposed for 25 shippers |
 |---|---|---|
 | **Freshness** (target 1 hour) | about **4 seconds** behind | rebuilt **hourly**, raw events within minutes |
-| **Cost** (budget $90; $45 per shipper at 25) | about **$320 a month** if run 24/7 | about **$79 a month for all 25**, $3.16 per shipper |
+| **Cost** (budget $90; $45 per shipper at 25) | about **$320 a month** if run 24/7 | about **$173 a month for all 25**, $6.90 per shipper (raised after the board) |
 | **Staying up** (target 99.5%) | Kafka on one node, one zone | survives a zone; a region loses at most about 20 minutes of data |
 | **Shippers** | one, set up by hand | 25, each sees only its own data; one Terraform module call to add one |
 
@@ -25,8 +25,8 @@ All costs are list prices with no free trial, credits or free tier ([cost-estima
 |---|---|---|---|
 | Freshness | Data at most **1 hour** old | About **4 seconds** behind ([dataflow.md](docs/dataflow.md)) | Raw events in BigQuery within minutes, reliability tables rebuilt **hourly** |
 | Reliability | **75% on time** on every lane | **3 of 4 lanes miss it**, driven by carriers HRZ, KST, NWL and ORS ([metrics.md](docs/metrics.md)). The platform measures the carriers; it can't make them faster | A **predicted arrival** for every open container each morning, with a trust flag, and a **quarterly carrier scorecard** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md), [ADR 006](docs/adr/006-immutable-quarterly-scorecard.md)) |
-| Budget | **$90 a month** (was $45 until 11 Dec). At 25 shippers: **$45 per shipper** on average | €21.33 spent in the workshops; about **$320 a month** if run 24/7 | About **$79 a month for all 25**, under $90 even as a total ([cost-estimate.md](docs/cost-estimate.md)) |
-| Staying up | New in the brief: **99.5%** available | Kafka on one node in one zone | Survives a zone; after a region loss at most about 20 minutes of data lost, rebuilt in about 4 hours. A hot standby region fits the budget (about $160 in total) and is kept as an option ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
+| Budget | **$90 a month** (was $45 until 11 Dec). At 25 shippers: **$45 per shipper** on average | €21.33 spent in the workshops; about **$320 a month** if run 24/7 | About **$173 a month for all 25**, $6.90 per shipper, about 15% of the $1,125, including a warm standby and a 20% buffer ([cost-estimate.md](docs/cost-estimate.md)) |
+| Staying up | New in the brief: **99.5%** available | Kafka on one node in one zone | Survives a zone; a **warm standby in a 2nd region** switches over in minutes after a region loss, so 99.5% holds ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
 
 ## 2. The architecture
 
@@ -49,7 +49,7 @@ Follow the numbers, one event from start to finish:
 5. Each shipper reads only **its own dataset of views**.
 6. Nordic Home's **ops view** reads those views. Larger shippers will pull the same data through the **API**, which comes later (dashed).
 
-The new jobs (predicted arrival, quarterly scorecard, market benchmark) write only into the shippers' views. The green labels are the target each part must meet. The line under the frame breaks the $79 down by part, against a budget of **$45 per shipper, $1,125 for all 25**. A larger version, the same diagram as Mermaid text and what changed: [docs/architecture/v2.md](docs/architecture/v2.md).
+The new jobs (predicted arrival, quarterly scorecard, market benchmark) write only into the shippers' views. The green labels are the target each part must meet. The line under the frame breaks the $173 down by part, against a budget of **$45 per shipper, $1,125 for all 25**. A larger version, the same diagram as Mermaid text and what changed: [docs/architecture/v2.md](docs/architecture/v2.md).
 
 ## 3. What I learned from v1, and what v2 does about it
 
@@ -57,7 +57,7 @@ Built in my own project `thematic-fort-515117-a6` (europe-west3), sessions 1 to 
 
 | What I saw in v1 | What v2 does about it |
 |---|---|
-| €17.07 of my €21.33 was the GKE cluster fee while it had 0 nodes; 24/7 the platform would cost about $320 a month | No clusters at all: about **$79 a month for all 25**. I deleted the GKE cluster on 14 Dec |
+| €17.07 of my €21.33 was the GKE cluster fee while it had 0 nodes; 24/7 the platform would cost about $320 a month | No clusters at all: about **$173 a month for all 25**, standby and buffer included. I deleted the GKE cluster on 14 Dec |
 | Kafka ran on one node in europe-west3-a | Only regional or global services, and a dual-region archive ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
 | The stream dropped **86 schema v2 events**; only my Databricks silver step got all 727 shipments right | One silver step in BigQuery maps v2 to v1 for every shipper |
 | 3 of 4 lanes miss 75%; NWL delivered 0 of 9 on KRPUS → USLGB | Predicted arrival per container, with a **trust flag** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md)) |
@@ -73,8 +73,8 @@ List prices for europe-west3, with every free trial, credit and free tier counte
 |---|---|---|
 | v1 as built, if run 24/7 | about $320 | 3.5 times Nordic Home's $90: Kafka's node (about $115) and the Dataflow worker (about $120) each cost more than the whole budget |
 | My lighter design for Nordic Home alone ([nordic-home.md](docs/architecture/nordic-home.md), built in [`platform/`](platform)) | under $10 | well inside $90 |
-| **v2 for 25 shippers** | **about $79**, $3.16 per shipper | about 7% of the $1,125 budget for 25 ($45 per shipper); even under $90 in total |
-| One more shipper (the 26th) | about +$1.70 | onboarding in under an hour |
+| **v2 for 25 shippers** (after the board) | **about $173**, $6.90 per shipper | about 15% of the $1,125 budget for 25 ($45 per shipper); includes a warm standby, uncounted tools and a 20% buffer |
+| One more shipper (the 26th) | about +$3.40 | onboarding in under an hour |
 
 The biggest and least certain line is BigQuery queries. If the volume grows ten times, an incremental rebuild of the last 3 days keeps it small ([what-if.md](docs/what-if.md)).
 
@@ -87,7 +87,7 @@ Mapped to the criteria in [`project/marking.md`](project/marking.md) (updated 16
 | It works and meets the targets (10%) | Runs from Terraform; every target measured: freshness about 4 s, reliability 1 of 4 lanes at 75% (the carriers), budget €21.33 spent and about $320 if run 24/7; each miss explained with a fix | Terraform in `sessions/*/starter` and my design in [`platform/`](platform), CI green on every push; the targets table in [report section 4](docs/report.md#4-meeting-the-targets-freshness-reliability-budget) |
 | Report sections 1 to 4 (30%) | v1 diagram, my 3 biggest choices with what I rejected, 3 real problems (saw, cause, changed), a targets table | [docs/report.md](docs/report.md) |
 | Diagram and ADRs (5%) | v2 diagram showing what changed and the cost of each part; an ADR for each change, tied to the brief | [v2 diagram](docs/architecture/v2.md), ADRs 004 to 010 below |
-| Cost and migration plan (5%) | $79 a month for 25 ($3.16 per shipper, against $45 and $1,125 in total), +$1.70 for one more; six weeks side by side, no data lost | [cost-estimate.md](docs/cost-estimate.md), [migration-plan.md](docs/redesign/migration-plan.md) |
+| Cost and migration plan (5%) | $173 a month for 25 ($6.90 per shipper, against $45 and $1,125 in total), +$3.40 for one more; six weeks side by side, no data lost | [cost-estimate.md](docs/cost-estimate.md), [migration-plan.md](docs/redesign/migration-plan.md) |
 | Report section 5 (5%) | The redesign, the riskiest step and its rollback, and what I changed after the board | [report section 5](docs/report.md#5-the-redesign) |
 | The board (35%) | 10-minute talk on 16 December, then questions | The six board questions, answered below |
 | Prompts folder | The key prompts I used, and what I changed in each answer | [project/prompts](project/prompts/README.md) |

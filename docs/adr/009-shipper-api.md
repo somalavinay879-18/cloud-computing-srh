@@ -22,7 +22,7 @@ We chose **option 4, scheduled after the per-shipper views are proven (priority 
 - **Why later:** it is the only part of v2 that faces the internet and holds keys. Building it after isolation is tested in production keeps the riskiest new surface last, and nobody has asked for it by a date.
 
 ## Consequences
-- **Cost:** about $14 for one always-warm Cloud Run instance and about $2.25 for API Gateway at 0.75 million calls a month, at list prices without free tiers: about **$17 a month, $0.70 per shipper**, already counted in `docs/cost-estimate.md`. At launch Cloud Run runs with **minimum 0 instances**: the first call after a quiet spell waits a few seconds, and the API line drops to about $3, which keeps all of v2 at about $79 a month, under $90 even as a total (`docs/cost-estimate.md`). A warm instance is added only when a shipper's contract asks for fast first calls.
+- **Cost:** about $14 for one always-warm Cloud Run instance and about $2.25 for API Gateway at 0.75 million calls a month, at list prices without free tiers: about **$17 a month, $0.70 per shipper**, already counted in `docs/cost-estimate.md`. After the board I keep **one instance warm**, so a shipper's first call is fast; the budget allows it. The standby API in the 2nd region runs with minimum 0 instances (ADR 007).
 - **Freshness:** the API reads the same gold views as the ops view, at most 15 minutes behind them, so it stays inside the 1-hour target.
 - **Complexity:** one small service, keys to issue and rotate at onboarding and delete at offboarding (part of the ADR 004 scripts).
 - **What gets harder:** the two endpoints become a contract with shippers. A change to them needs a new version (`/v2/...`), not an edit.

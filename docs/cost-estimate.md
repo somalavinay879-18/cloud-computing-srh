@@ -60,8 +60,8 @@ The course raised Nordic Home's launch budget from **$45 to $90 a month**, and s
 |---|---|---|---|---|
 | **Platform (v1), workshop version, 24/7** | $45 | **$90** | about $320 | **No**, still about 3.5 times over. Kafka's node alone (about $115) or the Dataflow worker alone (about $120) is more than $90 |
 | **Platform, my lighter design for Nordic Home** (`docs/architecture/nordic-home.md`) | $45 | **$90** | under $10 | **Yes**, it already fitted |
-| **Redesign (v2), per shipper at 25** | $45 | **$45** (half of $90) | about $3.70 | **Yes**, it already fitted |
-| **Redesign (v2), all 25** | $1,125 | **$1,125** | about $93 | **Yes**, it already fitted |
+| **Redesign (v2), per shipper at 25** | $45 | **$45** (half of $90) | about $6.90 (after the board, below) | **Yes** |
+| **Redesign (v2), all 25** | $1,125 | **$1,125** | about $173 (after the board, below) | **Yes** |
 
 **Nothing in my design changes.** The redesign budget per shipper is the same as before, so there is no new room there. The platform budget doubled, but nothing I dropped fits into the extra $45: a Dataflow streaming worker or Kafka on GKE each costs more than the whole $90, and Nordic Home's 1-hour target doesn't need them. I keep ranking what comes now, later or not at all in `docs/redesign/impact.md`.
 
@@ -100,19 +100,23 @@ The redesign in `docs/architecture/v2.md`, for 25 shippers and about four times 
 | Monitoring line in total | | Alerting + logging + dashboards | about $6, inside the $10 I estimated |
 | Terraform state, container images | Cloud Storage and Artifact Registry storage | Under 1 GB each | a few cents, inside the dev and staging line |
 
-**Result:** the total stays at **about $93 a month, about $3.70 per shipper**. Nothing above relies on a free trial, credits or free tiers (for example 1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage, 50 GiB of logs): I counted all of them as used up. The figures that are still estimates are the volumes (TiB scanned, API calls, log GiB), not the prices.
+**Result:** before the board, the total was **about $93 a month, about $3.70 per shipper** (raised to about $173 after the board, below). Nothing above relies on a free trial, credits or free tiers (for example 1 TiB of queries, 2 million Cloud Run and API calls, 10 GB of BigQuery storage, 50 GiB of logs): I counted all of them as used up. The figures that are still estimates are the volumes (TiB scanned, API calls, log GiB), not the prices.
 
-### Under $90 even as a total
+### After the board (16 December): from $93 to about $173
 
-The brief judges the redesign per shipper: half of Nordic Home's $90, so $45 on average. If the whole 25-shipper platform also has to stay under $90 a month, one setting does it:
+At the board the lecturer said my estimate was too cheap: about 7% of the budget is not believable for a product sold to 25 shippers. I went through it again and changed three things. Each one buys something real:
 
-| | Per month, all 25 | Per shipper |
+| Change | Per month, all 25 | Why it's worth the money |
 |---|---|---|
-| v2 as above | about $93 | about $3.70 |
-| API on Cloud Run with **minimum 0 instances** instead of 1 always warm (ADR 009) | −$14 | −$0.56 |
-| **v2, API scaling to zero** | **about $79** | **about $3.16** |
+| v2 as above (API keeps 1 instance warm) | about $93 | |
+| **Warm standby in a 2nd region** instead of the daily gold copy (ADR 007): a second BigQuery subscription into region 2, the hourly silver and gold rebuild running there too, and a standby API (minimum 0 instances) | +$40 − $2 = **+$38** | A region loss used to mean about 4 hours down, **more than the 3.6 hours a month that 99.5% allows**. With a warm standby the ops view switches to region 2 in minutes, so 99.5% holds even for a region loss. Breakdown: second rebuild queries $25, storage copy $3, second subscription $2, standby API $3, replication traffic $2, monitoring in region 2 $5 |
+| **Costs I hadn't counted:** CI minutes for a private company repo ($10), Secret Manager, Artifact Registry, Cloud Scheduler and the Terraform state bucket ($3) | **+$13** | A real company pays for these every month |
+| **Buffer, about 20%**, for growth and query mistakes | **+$29** | BigQuery queries are my least certain line: one dashboard scanning too much can multiply it |
+| **Total** | **about $173** | **about $6.90 per shipper** |
 
-What shippers lose: the first API call after a quiet spell waits a few seconds while an instance starts. The API is for shippers pulling data into their own systems, not for the ops view, so this doesn't touch Nordic Home's 1-hour freshness or the 99.5% ops view target. **I'd launch with this setting**, so v2 is under $90 on either reading, and add a warm instance only when a shipper's contract asks for fast first calls. The MERGE rebuild in `docs/what-if.md` would take it to about $65 to $70 with nothing lost.
+- **Against the budget:** about $6.90 per shipper against $45, about 15% of the $1,125. Still far below the workshop platform's $320 for one shipper.
+- **The 26th shipper:** its own events, storage, queries in both regions and API traffic, plus the buffer: **about $3.40 a month**.
+- **What I'd still not buy:** Dataflow streaming (about $125 a month) or Kafka across three zones (about $350). Nordic Home's target is 1 hour, so seconds of freshness add cost without meeting a requirement.
 
 ### Strict case: a paid dashboard tool as well
 
@@ -120,13 +124,13 @@ Looker Studio's standard edition has no charge at all, so it is $0 above. If the
 
 | | Per month, all 25 | Per shipper |
 |---|---|---|
-| v2 as above | about $93 | about $3.70 |
+| v2 after the board | about $173 | about $6.90 |
 | Looker Studio Pro, 2 ops users per shipper (50 licences) | $450 | $18 |
-| **Total, strict case** | **about $543** | **about $21.70** |
+| **Total, strict case** | **about $623** | **about $24.90** |
 
-This case is judged per shipper only: with 50 paid licences no design for 25 shippers fits $90 in total, so for that reading the no-cost edition stays. Even in this case the platform stays **below the $45 average per shipper** (half of Nordic Home's $90), with about $580 a month of headroom across 25 shippers. A 26th shipper then adds about $1.70 + $18 = **about $19.70**.
+This case is judged per shipper only: with 50 paid licences no design for 25 shippers fits $90 in total, so for that reading the no-cost edition stays. Even in this case the platform stays **below the $45 average per shipper** (half of Nordic Home's $90), with about $500 a month of headroom across 25 shippers. A 26th shipper then adds about $3.40 + $18 = **about $21.40**.
 
-- **Against the budget:** the brief allows half of Nordic Home's $90 launch budget as the average per shipper, so $45. At about $3.70 the platform is well inside it, about $1,030 a month below $1,125 for 25. The headroom is what I'd spend on a hot standby in a 2nd region if the company wants faster region recovery.
-- **Why so far below the workshop platform:** the workshop version would cost about $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance.
-- **The 26th shipper adds** only its per-shipper parts: about **$1.70 a month** (events, storage, its queries and API traffic), plus under an hour to onboard. The shared parts don't change.
+- **Against the budget:** the brief allows half of Nordic Home's $90 launch budget as the average per shipper, so $45. After the board the platform is about $6.90 per shipper, about $950 a month below $1,125 for 25.
+- **Why so far below the workshop platform:** the workshop version would cost about $320 a month for one shipper because of the always-on GKE node and Dataflow worker. v2 has no always-on compute except one small Cloud Run instance and the standby in region 2.
+- **The 26th shipper adds** only its per-shipper parts: about **$3.40 a month** after the board (events, storage, its queries in both regions and API traffic, plus the buffer), and under an hour to onboard. The shared parts don't change.
 - **Risk:** BigQuery queries are the biggest and least certain line. A shipper's dashboard refreshing every minute could multiply it. I'd cap it with a per-shipper quota and by labelling every job with `shipper`, so the bill shows who uses what.
