@@ -89,7 +89,7 @@ Mapped to the criteria in [`project/marking.md`](project/marking.md) (updated 16
 | Diagram and ADRs (5%) | v2 diagram showing what changed and the cost of each part; an ADR for each change, tied to the brief | [v2 diagram](docs/architecture/v2.md), ADRs 004 to 010 below |
 | Cost and migration plan (5%) | $173 a month for 25 ($6.90 per shipper, against $45 and $1,125 in total), +$3.40 for one more; six weeks side by side, no data lost | [cost-estimate.md](docs/cost-estimate.md), [migration-plan.md](docs/redesign/migration-plan.md) |
 | Report section 5 (5%) | The redesign, the riskiest step and its rollback, and what I changed after the board | [report section 5](docs/report.md#5-the-redesign) |
-| The board (35%) | 10-minute talk on 16 December, then questions | The six board questions, answered below |
+| The board (35%) | 10-minute talk on 16 December, then questions | The six board questions, answered below · final slides: [PPTX](docs/Vinay-Somala-Nordic-Home-final.pptx) |
 | Prompts folder | The key prompts I used, and what I changed in each answer | [project/prompts](project/prompts/README.md) |
 
 ## 6. The six board questions, answered
