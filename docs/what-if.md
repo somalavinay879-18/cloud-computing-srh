@@ -29,8 +29,8 @@ Queries go from about $25 to about $250 a month in each region with full rescans
 |---|---|---|---|
 | 1 | **Cap the runaway query:** a custom BigQuery quota on bytes scanned per day per project, and point the dashboard at gold instead of bronze | Most of the overspend | Nothing. The same numbers, read from a smaller table |
 | 2 | **Switch dev and staging off when idle**, and run them on 1 day of sample data | up to $15 | Nothing. Changes take a little longer to test |
-| 3 | **Cloud Run API: minimum instances 0** instead of 1 always warm (already my launch setting since 14 December, ADR 009; it applies if a warm instance was added) | about $14 | The first API call after a quiet spell waits a few seconds |
-| 4 | **Gold copy in the 2nd region weekly** instead of daily | about $1.50 | After a region loss, the first few hours show data up to a week old until the rebuild from the archive finishes (about 4 hours) |
+| 3 | **Cloud Run API: minimum instances 0** instead of the 1 warm instance I keep since the board (ADR 009) | about $14 | The first API call after a quiet spell waits a few seconds |
+| 4 | **Warm standby: rebuild in the 2nd region every 6 hours** instead of hourly (ADR 007; its rebuild queries are about $25 a month) | about $20 | After a region loss, the standby is up to 6 hours old until it catches up; the switch-over itself still takes minutes |
 | **Never** | **The hourly gold rebuild** | | It is what keeps Nordic Home inside its 1-hour freshness target. If it must go, I ask Nordic Home first |
 
 **The same question for v1:** the workshop platform at about $320 a month is already about 3.5 times over Nordic Home's $90. I would cut the Dataflow streaming worker first (about $120) and write events with a Pub/Sub BigQuery subscription instead. Nordic Home loses freshness in seconds, which they don't need (their target is 1 hour). Then Kafka on GKE (about $115) for Pub/Sub, losing Kafka's 30-day replay, which the Cloud Storage archive replaces.
