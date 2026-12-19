@@ -40,17 +40,17 @@ My three biggest decisions, each driven by the 1-hour target and the $90 budget:
 
 Smaller problems were quicker to solve. Billing wasn't linked in session 4, so I ran the pods on minikube first and moved them to GKE later; `docker push` failed in Cloud Shell, so I build images with `gcloud builds submit`; and CI caught a broken Terraform file and an untested `transforms.py` before they reached `main`. Deploying my own design on 19 December found two more: the clean view returned 0 rows because it compared `mode` with `'ocean'` while events say `OCEAN` (fixed with `UPPER`), and the first `terraform apply` failed because a new bucket permission needs about a minute to take effect.
 
-The common lesson is that each failure only showed up when I measured or compared something: two tables, two timestamps, or a row count after deploying. That is why I measured my own design instead of trusting the Terraform plan.
+The common lesson: each failure only showed up when I measured or compared something, which is why I measured my own design instead of trusting the Terraform plan.
 
 ## 4. Meeting the targets: freshness, reliability, budget
 
 | Target | What I measured | How I measured it | Result |
 |------|-----------|-----------|-----------|
 | Freshness: under 1 hour | Course platform: about **4 s**. My design: **worst of 15 checks under 1 s**, so p95 under 1 s | Age of the newest event against the current time: 3,727 rows in `live_events` ([dataflow.md](dataflow.md)); 760 events over 6 minutes on 19 Dec ([platform-test.md](platform-test.md)) | **Met.** Alert at 45 minutes. The clean view removed all 34 duplicates (726 events) |
-| Reliability: 75% on time, every lane | **1 of 4 lanes**: SGSIN → BEANR 100%, DEHAM → USNYC 63.3%, NLRTM → USHOU 63.2%, KRPUS → USLGB 45.7% | `reliability.sql` on October shipments ([metrics.md](metrics.md)) | **Missed on 3 lanes, by 11.7 to 29.3 points**, because of the carriers (NWL: 0 of 9 on time on KRPUS → USLGB). Fix: carriers above 75% (HRZ: 77.3%) and a predicted arrival |
+| Reliability: 75% on time, every lane | **1 of 4 lanes**: SGSIN → BEANR 100%, DEHAM → USNYC 63.3%, NLRTM → USHOU 63.2%, KRPUS → USLGB 45.7% | `reliability.sql` on October shipments ([metrics.md](metrics.md)) | **Missed on 3 lanes, by 11.7 to 29.3 points**, because of the carriers (NWL: 0 of 9 on time on KRPUS → USLGB). NLRTM → USHOU reaches 75% with HRZ (77.3%); on KRPUS → USLGB no carrier with enough shipments does (HRZ 61.9%), so it needs a new carrier |
 | Budget: $90 a month | Measured: **€21.33** spent 16 Nov to 9 Dec. Estimated: **$320** a month if run 24/7 | Billing report without credits; list prices ([cost-estimate.md](cost-estimate.md)) | **Course platform missed by about $230**; €17.07 was the GKE fee with 0 nodes. My design: **under $10, estimated** |
 
-The reliability miss is the platform doing its job: showing which carriers are late. In session 9 a model that knows the carrier predicted delays with 0.676 accuracy against 0.569 for always guessing "on time".
+The reliability miss is the platform doing its job: showing which carriers are late. Average delays on the failing lanes are 42 to 56 hours, so a faster pipeline would not change them. In session 9 a model that knows the carrier predicted delays with 0.676 accuracy against 0.569 for always guessing "on time".
 
 ## 5. The redesign
 
@@ -79,9 +79,7 @@ I kept Pub/Sub, BigQuery, the raw archive and `reliability.sql`. I removed Kafka
 
 | What | Where in my fork |
 |------|------------------|
-| Decisions (ADR 001 to 010) | [`docs/adr/`](adr/) |
-| My design in Terraform, and the measurement script | [`platform/`](../platform), [`platform/measure_freshness.sh`](../platform/measure_freshness.sh) |
-| Test of my design on 19 December | [`docs/platform-test.md`](platform-test.md) |
-| Cost, the 26th shipper and the 10× case | [`docs/cost-estimate.md`](cost-estimate.md), [`docs/what-if.md`](what-if.md) |
-| Redesign: requirements, diagram, migration | [`docs/redesign/`](redesign/), [`docs/architecture/v2.md`](architecture/v2.md) |
+| Decisions, ADR 001 to 010 | [`docs/adr/`](adr/) |
+| My design in Terraform, its test and the measurement script | [`platform/`](../platform), [`docs/platform-test.md`](platform-test.md) |
+| Cost, redesign and migration | [`docs/cost-estimate.md`](cost-estimate.md), [`docs/what-if.md`](what-if.md), [`docs/redesign/`](redesign/) |
 | Prompts I used | [`project/prompts/`](../project/prompts/) |

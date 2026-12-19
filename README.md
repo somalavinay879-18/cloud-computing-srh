@@ -10,7 +10,7 @@ Nordic Home is a furniture chain that plans new store openings around container 
 
 | | v1: built and measured | v2: proposed for 25 shippers |
 |---|---|---|
-| **Freshness** (target 1 hour) | about **4 seconds** behind | rebuilt **hourly**, raw events within minutes |
+| **Freshness** (target 1 hour) | about **4 seconds** behind | raw events **under 1 second** behind (measured 19 Dec), tables rebuilt **hourly** |
 | **Cost** (budget $90; $45 per shipper at 25) | about **$320 a month** if run 24/7 | about **$173 a month for all 25**, $6.90 per shipper (raised after the board) |
 | **Staying up** (target 99.5%) | Kafka on one node, one zone | survives a zone; a region loses at most about 20 minutes of data |
 | **Shippers** | one, set up by hand | 25, each sees only its own data; one Terraform module call to add one |
@@ -23,7 +23,7 @@ All costs are list prices with no free trial, credits or free tier ([cost-estima
 
 | Target | Nordic Home needs | v1, built and measured | v2, proposed for 25 shippers |
 |---|---|---|---|
-| Freshness | Data at most **1 hour** old | About **4 seconds** behind ([dataflow.md](docs/dataflow.md)) | Raw events in BigQuery within minutes, reliability tables rebuilt **hourly** |
+| Freshness | Data at most **1 hour** old | About **4 seconds** behind ([dataflow.md](docs/dataflow.md)) | Raw events in BigQuery **under 1 second** behind (measured on my design, 19 Dec), reliability tables rebuilt **hourly** |
 | Reliability | **75% on time** on every lane | **3 of 4 lanes miss it**, driven by carriers HRZ, KST, NWL and ORS ([metrics.md](docs/metrics.md)). The platform measures the carriers; it can't make them faster | A **predicted arrival** for every open container each morning, with a trust flag, and a **quarterly carrier scorecard** ([ADR 005](docs/adr/005-predicted-arrival-bigquery-ml.md), [ADR 006](docs/adr/006-immutable-quarterly-scorecard.md)) |
 | Budget | **$90 a month** (was $45 until 11 Dec). At 25 shippers: **$45 per shipper** on average | €21.33 spent in the workshops; about **$320 a month** if run 24/7 | About **$173 a month for all 25**, $6.90 per shipper, about 15% of the $1,125, including a warm standby and a 20% buffer ([cost-estimate.md](docs/cost-estimate.md)) |
 | Staying up | New in the brief: **99.5%** available | Kafka on one node in one zone | Survives a zone; a **warm standby in a 2nd region** switches over in minutes after a region loss, so 99.5% holds ([ADR 007](docs/adr/007-staying-up-zone-and-region.md)) |
@@ -43,7 +43,7 @@ A **Lambda architecture**. The **speed layer** (top row) streams shipment events
 Follow the numbers, one event from start to finish:
 
 1. A carrier event arrives with its `shipper_id` and goes into **Pub/Sub**: no Kafka, no cluster to run. An event BigQuery refuses goes to a **dead-letter topic**, so none is lost silently.
-2. A BigQuery subscription writes it to **bronze** within minutes. A Cloud Storage subscription also keeps it in the **raw archive**, one folder per shipper.
+2. A BigQuery subscription writes it to **bronze** within seconds (under 1 second in my test). A Cloud Storage subscription also keeps it in the **raw archive**, one folder per shipper.
 3. Scheduled SQL builds **silver**: schema v2 mapped to v1, duplicates removed.
 4. Every hour, **gold** gets the on-time rate per carrier, lane and day.
 5. Each shipper reads only **its own dataset of views**.
@@ -85,7 +85,7 @@ Mapped to the criteria in [`project/marking.md`](project/marking.md) (updated 16
 | Criterion (weight) | What I hand in | Where it is |
 |---|---|---|
 | It works and meets the targets (10%) | Runs from Terraform; every target measured: freshness about 4 s (workshop platform) and under 1 s (my design, deployed 19 Dec), reliability 1 of 4 lanes at 75% (the carriers), budget €21.33 spent and about $320 if run 24/7; each miss explained with a fix | Terraform in `sessions/*/starter` and my design in [`platform/`](platform), CI green on every push; the targets table in [report section 4](docs/report.md#4-meeting-the-targets-freshness-reliability-budget) |
-| Report sections 1 to 4 (30%) | v1 diagram, my 3 biggest choices with what I rejected, 3 real problems (saw, cause, changed), a targets table | [docs/report.md](docs/report.md) |
+| Report sections 1 to 4 (30%) | 4 pages ([PDF](docs/Report-Vinay-Somala-SHP02.pdf)): v1 diagram, my 3 biggest choices with what I rejected, 3 real problems (saw, cause, changed), a targets table | [docs/report.md](docs/report.md) |
 | Diagram and ADRs (5%) | v2 diagram showing what changed and the cost of each part; an ADR for each change, tied to the brief | [v2 diagram](docs/architecture/v2.md), ADRs 004 to 010 below |
 | Cost and migration plan (5%) | $173 a month for 25 ($6.90 per shipper, against $45 and $1,125 in total), +$3.40 for one more; six weeks side by side, no data lost | [cost-estimate.md](docs/cost-estimate.md), [migration-plan.md](docs/redesign/migration-plan.md) |
 | Report section 5 (5%) | The redesign, the riskiest step and its rollback, and what I changed after the board | [report section 5](docs/report.md#5-the-redesign) |
