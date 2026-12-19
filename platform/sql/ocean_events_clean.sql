@@ -1,7 +1,9 @@
 -- One row per ocean event. Duplicates (the same event_id sent twice) are
 -- removed, keeping the first one Pub/Sub delivered. The partner feed's field
 -- names (carrier_code, occurred_at) are mapped to ours, so its events land
--- under the right carrier instead of NULL.
+-- under the right carrier instead of NULL. The generator sends mode as
+-- "OCEAN" in capitals, so the filter ignores case (the first deploy on
+-- 19 December 2026 kept 0 rows because it compared with 'ocean').
 SELECT
   JSON_VALUE(data, '$.event_id') AS event_id,
   JSON_VALUE(data, '$.shipment_id') AS shipment_id,
@@ -15,5 +17,5 @@ SELECT
   JSON_VALUE(data, '$.location') AS location,
   publish_time
 FROM `${dataset}.ocean_events_raw`
-WHERE JSON_VALUE(data, '$.mode') = 'ocean' OR JSON_VALUE(data, '$.mode') IS NULL
+WHERE UPPER(JSON_VALUE(data, '$.mode')) = 'OCEAN' OR JSON_VALUE(data, '$.mode') IS NULL
 QUALIFY ROW_NUMBER() OVER (PARTITION BY JSON_VALUE(data, '$.event_id') ORDER BY publish_time) = 1

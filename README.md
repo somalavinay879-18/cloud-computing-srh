@@ -84,7 +84,7 @@ Mapped to the criteria in [`project/marking.md`](project/marking.md) (updated 16
 
 | Criterion (weight) | What I hand in | Where it is |
 |---|---|---|
-| It works and meets the targets (10%) | Runs from Terraform; every target measured: freshness about 4 s, reliability 1 of 4 lanes at 75% (the carriers), budget €21.33 spent and about $320 if run 24/7; each miss explained with a fix | Terraform in `sessions/*/starter` and my design in [`platform/`](platform), CI green on every push; the targets table in [report section 4](docs/report.md#4-meeting-the-targets-freshness-reliability-budget) |
+| It works and meets the targets (10%) | Runs from Terraform; every target measured: freshness about 4 s (workshop platform) and under 1 s (my design, deployed 19 Dec), reliability 1 of 4 lanes at 75% (the carriers), budget €21.33 spent and about $320 if run 24/7; each miss explained with a fix | Terraform in `sessions/*/starter` and my design in [`platform/`](platform), CI green on every push; the targets table in [report section 4](docs/report.md#4-meeting-the-targets-freshness-reliability-budget) |
 | Report sections 1 to 4 (30%) | v1 diagram, my 3 biggest choices with what I rejected, 3 real problems (saw, cause, changed), a targets table | [docs/report.md](docs/report.md) |
 | Diagram and ADRs (5%) | v2 diagram showing what changed and the cost of each part; an ADR for each change, tied to the brief | [v2 diagram](docs/architecture/v2.md), ADRs 004 to 010 below |
 | Cost and migration plan (5%) | $173 a month for 25 ($6.90 per shipper, against $45 and $1,125 in total), +$3.40 for one more; six weeks side by side, no data lost | [cost-estimate.md](docs/cost-estimate.md), [migration-plan.md](docs/redesign/migration-plan.md) |
@@ -134,6 +134,8 @@ The lighter design ([nordic-home.md](docs/architecture/nordic-home.md)) is in Te
 | Two alerts at 45 minutes | "Ocean events are waiting" and "No ocean events arriving" ([runbook](docs/runbooks/freshness-alert.md)) |
 | Budget | $90, emails at 50% and 90% and when the forecast passes 100% |
 
+**Tested on 19 December 2026:** 22 resources from Terraform; 760 events over 6 minutes, 15 of 15 checks under 1 second behind, 34 duplicates removed (726 events), archive written ([platform-test.md](docs/platform-test.md)). The test found a bug: the clean view compared `mode` with `'ocean'`, but events say `OCEAN`. It's fixed. To measure yourself, run [`platform/measure_freshness.sh`](platform/measure_freshness.sh) after `apply`, then `terraform destroy`.
+
 Deploy it after sessions 1 and 2 (raw bucket, dataset `freight`): in `platform/`, copy `terraform.tfvars.example` to `terraform.tfvars`, fill it in, then `terraform init && terraform apply`. Don't also apply session 10's starter: you would get two budgets.
 
 ## 9. Run v1 yourself
@@ -147,8 +149,8 @@ Nordic Home needs data at most **1 hour** old, so every freshness alert fires at
 | Alert | Watches | Where | Status |
 |---|---|---|---|
 | Events are waiting | Oldest unread event in `air-events-dataflow` | `sessions/10-production-readiness-and-project-lab/starter` | **Tested 9 Dec 2026** with a 3-minute threshold: the email arrived about 9 minutes after the test event |
-| Ocean events are waiting | Oldest unread event in `ocean-events-to-bigquery` | [`platform/`](platform) | Terraform validated; deploy to test |
-| No ocean events arriving | No messages published to `ocean-events` at all, which a backlog alert can't see | [`platform/`](platform) | Terraform validated; deploy to test |
+| Ocean events are waiting | Oldest unread event in `ocean-events-to-bigquery` | [`platform/`](platform) | Deployed 19 Dec; not fired in the test |
+| No ocean events arriving | No messages published to `ocean-events` at all, which a backlog alert can't see | [`platform/`](platform) | Deployed 19 Dec; not fired in the test |
 | Budget | Spend against $90, emails at 50%, 90% and forecast 100% | session 10 and [`platform/`](platform) | **Fired 9 Dec** with a forecast warning (set at $45 then; $90 since 11 Dec) |
 
 Nordic Home ships by sea only, so the ocean alerts in `platform/` are the ones that matter for this customer; the air alert from session 10 proved the alerting works end to end.
